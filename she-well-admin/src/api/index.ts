@@ -51,7 +51,7 @@ export const rejectExpert = (id: number, reason: string) => api.put(`/expert/${i
 
 // ===== Question =====
 export const getQuestionList = (params?: any) => api.get('/expert/questions', { params })
-export const replyQuestion = (id: number, content: string) => api.put(`/expert/question/${id}/reply`, { content })
+export const replyQuestion = (id: number, content: string) => api.post(`/expert/question/${id}/answer`, { content })
 export const deleteQuestion = (id: number) => api.delete(`/expert/question/${id}`)
 
 // ===== Activity =====
@@ -61,12 +61,12 @@ export const updateActivity = (id: number, data: any) => api.put(`/activity/${id
 export const deleteActivity = (id: number) => api.delete(`/activity/${id}`)
 
 // ===== Community =====
-export const getPostList = (params?: any) => api.get('/community/posts', { params })
-export const approvePost = (id: number) => api.put(`/community/post/${id}/approve`)
-export const deletePost = (id: number) => api.delete(`/community/post/${id}`)
-export const banPost = (id: number) => api.put(`/community/post/${id}/ban`)
-export const getCommentList = (params?: any) => api.get('/community/comments', { params })
-export const deleteComment = (id: number) => api.delete(`/community/comment/${id}`)
+export const getPostList = (params?: any) => api.get('/admin/community/post/list', { params })
+export const approvePost = (id: number) => api.put(`/admin/community/post/${id}/audit`, { action: 'approve' })
+export const deletePost = (id: number) => api.delete(`/admin/community/post/${id}`)
+export const banPost = (id: number) => api.put(`/admin/community/post/${id}/audit`, { action: 'reject' })
+export const getCommentList = (params?: any) => api.get('/admin/community/comment/list', { params })
+export const deleteComment = (id: number) => api.delete(`/admin/community/comment/${id}`)
 
 // ===== Dashboard Stats =====
 export const getDashboardStats = () => api.get('/admin/stats/dashboard')

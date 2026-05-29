@@ -287,7 +287,7 @@ function selectModel(name) {
 
 onMounted(async () => {
   try {
-    const modelList = await ai.chat('', '')
+    const modelList = await ai.models()
     if (modelList && modelList.length) {
       models.value = modelList.map(m => ({
         name: m.name || m.model,

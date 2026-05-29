@@ -6,7 +6,7 @@ SheWell 是一个女性健康管理平台，围绕经期管理、备孕、孕期
 
 | 子项目 | 说明 | 技术栈 | 默认端口 |
 | --- | --- | --- | --- |
-| `she-well-backend` | REST API 后端 | Java 17、Spring Boot 3.2.5、MyBatis-Plus、MySQL、Redis | 18080 |
+| `she-well-backend` | REST API 后端 | Java 17、Spring Boot 3.2.5、MyBatis-Plus、MySQL、Redis | 8097 |
 | `she-well-ui` | PC 端用户界面 | Vue 3、Vite、Element Plus、Pinia、ECharts | 8091 |
 | `she-well-mobile` | 移动端 H5 / 小程序 / App | UniApp、Vue 3、Pinia | 由 UniApp 命令决定 |
 | `she-well-admin` | 运营管理后台 | Vue 3、Vite、Element Plus、ECharts | 8013 |
@@ -44,7 +44,7 @@ mvn spring-boot:run
 启动后可访问 Knife4j / Swagger 文档：
 
 ```text
-http://localhost:18080/doc.html
+http://localhost:8097/doc.html
 ```
 
 ### PC 用户端
@@ -100,4 +100,17 @@ she-well/
 ├── she-well-admin/     # 管理后台
 ├── AGENTS.md           # Codex 工作说明
 └── REDAME.md           # 项目介绍
+```
+
+## 本地验证
+
+```bash
+node scripts/smoke-check.js
+```
+
+数据库初始化脚本位于：
+
+```text
+she-well-backend/src/main/resources/db/schema.sql
+she-well-backend/src/main/resources/db/data.sql
 ```
