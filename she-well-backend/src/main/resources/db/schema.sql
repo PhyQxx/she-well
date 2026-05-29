@@ -793,3 +793,39 @@ CREATE TABLE IF NOT EXISTS `post_report` (
   KEY `idx_post_report_user_id` (`user_id`),
   KEY `idx_post_report_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sensitive_word` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `word` VARCHAR(100) NOT NULL,
+  `status` INT DEFAULT 1 COMMENT '1=启用 0=禁用',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_sensitive_word` (`word`),
+  KEY `idx_sensitive_word_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `activity_registration` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT DEFAULT NULL,
+  `activity_id` BIGINT DEFAULT NULL,
+  `status` VARCHAR(20) DEFAULT 'registered',
+  `register_time` DATETIME DEFAULT NULL,
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_activity_registration` (`user_id`, `activity_id`),
+  KEY `idx_activity_registration_activity_id` (`activity_id`),
+  KEY `idx_activity_registration_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ai_chat_history` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT DEFAULT NULL,
+  `question` TEXT DEFAULT NULL,
+  `answer` TEXT DEFAULT NULL,
+  `context` TEXT DEFAULT NULL,
+  `model` VARCHAR(50) DEFAULT NULL,
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_ai_chat_history_user_id` (`user_id`),
+  KEY `idx_ai_chat_history_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

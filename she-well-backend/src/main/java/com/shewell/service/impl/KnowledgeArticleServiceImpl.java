@@ -17,4 +17,18 @@ public class KnowledgeArticleServiceImpl extends ServiceImpl<KnowledgeArticleMap
             .eq(KnowledgeArticle::getStatus, 1)
             .orderByDesc(KnowledgeArticle::getPublishTime));
     }
+
+    @Override
+    public Page<KnowledgeArticle> searchArticles(String keyword, String tag, int page, int size) {
+        var query = lambdaQuery().eq(KnowledgeArticle::getStatus, 1);
+        if (keyword != null && !keyword.isBlank()) {
+            query.and(q -> q.like(KnowledgeArticle::getTitle, keyword)
+                .or().like(KnowledgeArticle::getSummary, keyword));
+        }
+        if (tag != null && !tag.isBlank()) {
+            query.like(KnowledgeArticle::getTags, tag);
+        }
+        query.orderByDesc(KnowledgeArticle::getPublishTime);
+        return page(new Page<>(page, size), query);
+    }
 }

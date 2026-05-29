@@ -9,6 +9,7 @@ import com.shewell.mapper.CommunityPostMapper;
 import com.shewell.service.CommunityPostService;
 import com.shewell.service.PostLikeService;
 import com.shewell.service.PostCollectService;
+import com.shewell.service.SensitiveWordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,10 +24,16 @@ public class CommunityPostServiceImpl extends ServiceImpl<CommunityPostMapper, C
     @Autowired
     private PostCollectService postCollectService;
 
+    @Autowired
+    private SensitiveWordService sensitiveWordService;
+
     @Override
     public CommunityPost createPost(Long userId, CommunityPost post) {
         post.setUserId(userId);
-        post.setStatus(1);
+        // 敏感词检查：命中则进入待审状态
+        String text = (post.getTitle() != null ? post.getTitle() : "") + (post.getContent() != null ? post.getContent() : "");
+        boolean hasSensitive = sensitiveWordService.containsSensitiveWord(text);
+        post.setStatus(hasSensitive ? 0 : 1);
         post.setLikeCount(0);
         post.setCommentCount(0);
         post.setCollectCount(0);

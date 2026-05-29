@@ -20,6 +20,23 @@ public class KnowledgeController {
     @Autowired private UserReadHistoryService readHistoryService;
     @Autowired private UserCollectService userCollectService;
 
+    @GetMapping("/read-history")
+    public Result<List<KnowledgeArticle>> getReadHistory(HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        List<UserReadHistory> history = readHistoryService.lambdaQuery()
+            .eq(UserReadHistory::getUserId, userId)
+            .eq(UserReadHistory::getTargetType, "article")
+            .orderByDesc(UserReadHistory::getReadAt)
+            .last("LIMIT 50")
+            .list();
+        if (history.isEmpty()) return Result.ok(List.of());
+        List<Long> articleIds = history.stream().map(UserReadHistory::getTargetId).toList();
+        List<KnowledgeArticle> articles = articleService.lambdaQuery()
+            .in(KnowledgeArticle::getId, articleIds)
+            .list();
+        return Result.ok(articles);
+    }
+
     @GetMapping("/categories")
     public Result<List<KnowledgeCategory>> getCategories() {
         return Result.ok(categoryService.lambdaQuery()
@@ -40,6 +57,16 @@ public class KnowledgeController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<KnowledgeArticle> result = articleService.getArticles(categoryId, page, size);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
+    }
+
+    @GetMapping("/search")
+    public Result<PaginatedResult<KnowledgeArticle>> searchArticles(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String tag,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Page<KnowledgeArticle> result = articleService.searchArticles(keyword, tag, page, size);
         return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 

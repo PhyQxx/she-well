@@ -2,7 +2,9 @@ package com.shewell.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.dto.PaginatedResult;
+import com.shewell.entity.AiChatHistory;
 import com.shewell.entity.Notification;
+import com.shewell.service.AiChatHistoryService;
 import com.shewell.service.NotificationService;
 import com.shewell.service.SystemConfigService;
 import com.shewell.service.ai.AiService;
@@ -25,6 +27,7 @@ public class AiController {
     private final AiService aiService;
     private final NotificationService notificationService;
     private final SystemConfigService systemConfigService;
+    private final AiChatHistoryService chatHistoryService;
 
     /**
      * AI 健康咨询
@@ -33,9 +36,21 @@ public class AiController {
     public Result<AiConsultVO> consult(@RequestBody AiConsultDTO dto, HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         String answer = aiService.consult(userId, dto.getQuestion(), dto.getContext());
+
+        // 持久化聊天历史
+        AiChatHistory history = new AiChatHistory();
+        history.setUserId(userId);
+        history.setQuestion(dto.getQuestion());
+        history.setAnswer(answer);
+        history.setContext(dto.getContext());
+        history.setModel(defaultProvider());
+        history.setCreateTime(LocalDateTime.now());
+        chatHistoryService.save(history);
+
         AiConsultVO vo = new AiConsultVO();
         vo.setAnswer(answer);
         vo.setModel(defaultProvider());
+        vo.setDisclaimer("以上回答仅供参考，不构成医疗建议。如有健康问题，请咨询专业医生。");
         return Result.ok(vo);
     }
 
@@ -43,16 +58,15 @@ public class AiController {
      * 获取 AI 咨询历史
      */
     @GetMapping("/history")
-    public Result<PaginatedResult<Notification>> getHistory(
+    public Result<PaginatedResult<AiChatHistory>> getHistory(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        var wrapper = notificationService.lambdaQuery()
-            .eq(Notification::getUserId, userId)
-            .eq(Notification::getType, "ai_consult")
-            .orderByDesc(Notification::getCreateTime);
-        Page<Notification> result = notificationService.page(new Page<>(page, size), wrapper);
+        var wrapper = chatHistoryService.lambdaQuery()
+            .eq(AiChatHistory::getUserId, userId)
+            .orderByDesc(AiChatHistory::getCreateTime);
+        Page<AiChatHistory> result = chatHistoryService.page(new Page<>(page, size), wrapper);
         return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
@@ -141,6 +155,7 @@ public class AiController {
     public static class AiConsultVO {
         private String answer;
         private String model;
+        private String disclaimer;
     }
 
     @Data

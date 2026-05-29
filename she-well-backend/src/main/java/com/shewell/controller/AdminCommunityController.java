@@ -4,14 +4,17 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.entity.CommunityPost;
 import com.shewell.entity.CommunityComment;
 import com.shewell.entity.PostAuditLog;
+import com.shewell.entity.SensitiveWord;
 import com.shewell.service.CommunityPostService;
 import com.shewell.service.CommunityCommentService;
 import com.shewell.service.PostAuditLogService;
+import com.shewell.service.SensitiveWordService;
 import com.shewell.util.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -22,6 +25,7 @@ public class AdminCommunityController {
     private final CommunityPostService postService;
     private final CommunityCommentService commentService;
     private final PostAuditLogService auditLogService;
+    private final SensitiveWordService sensitiveWordService;
 
     // ===== 帖子管理 =====
     @GetMapping("/post/list")
@@ -94,6 +98,36 @@ public class AdminCommunityController {
     @DeleteMapping("/comment/{id}")
     public Result<Void> deleteComment(@PathVariable Long id) {
         commentService.removeById(id);
+        return Result.ok();
+    }
+
+    // ===== 敏感词管理 =====
+    @GetMapping("/sensitive-word/list")
+    public Result<List<SensitiveWord>> sensitiveWordList() {
+        return Result.ok(sensitiveWordService.lambdaQuery().orderByAsc(SensitiveWord::getId).list());
+    }
+
+    @PostMapping("/sensitive-word")
+    public Result<SensitiveWord> addSensitiveWord(@RequestBody SensitiveWord word) {
+        word.setStatus(1);
+        word.setCreateTime(LocalDateTime.now());
+        sensitiveWordService.save(word);
+        return Result.ok(word);
+    }
+
+    @DeleteMapping("/sensitive-word/{id}")
+    public Result<Void> deleteSensitiveWord(@PathVariable Long id) {
+        sensitiveWordService.removeById(id);
+        return Result.ok();
+    }
+
+    @PutMapping("/sensitive-word/{id}/toggle")
+    public Result<Void> toggleSensitiveWord(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
+        SensitiveWord word = sensitiveWordService.getById(id);
+        if (word != null) {
+            word.setStatus(body.getOrDefault("enabled", true) ? 1 : 0);
+            sensitiveWordService.updateById(word);
+        }
         return Result.ok();
     }
 }
