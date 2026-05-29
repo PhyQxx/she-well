@@ -1,5 +1,7 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.CommunityPost;
 import com.shewell.entity.CommunityComment;
 import com.shewell.entity.CommunityTopic;
@@ -36,29 +38,20 @@ public class CommunityController {
     @PostMapping("/post")
     public Result<CommunityPost> createPost(@RequestBody CommunityPost post, HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        post.setUserId(userId);
-        post.setStatus(1);
-        post.setLikeCount(0);
-        post.setCommentCount(0);
-        post.setCollectCount(0);
-        post.setShareCount(0);
-        post.setCreateTime(LocalDateTime.now());
-        postService.save(post);
-        return Result.ok(post);
+        return Result.ok(postService.createPost(userId, post));
     }
 
     @GetMapping("/posts")
-    public Result<?> getPosts(
+    public Result<PaginatedResult<CommunityPost>> getPosts(
             @RequestParam(required = false) Long topicId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        var query = postService.lambdaQuery()
+        var wrapper = postService.lambdaQuery()
             .eq(topicId != null, CommunityPost::getTopicId, topicId)
             .eq(CommunityPost::getStatus, 1)
             .orderByDesc(CommunityPost::getCreateTime);
-        long total = query.count();
-        query.last("LIMIT " + (page - 1) * size + "," + size);
-        return Result.ok(query.list());
+        Page<CommunityPost> result = postService.page(new Page<>(page, size), wrapper);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/post/{id}")
@@ -81,37 +74,14 @@ public class CommunityController {
     @PostMapping("/post/{id}/like")
     public Result<Void> likePost(@PathVariable Long id, HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        PostLike existing = postLikeService.lambdaQuery()
-            .eq(PostLike::getUserId, userId)
-            .eq(PostLike::getTargetType, "post")
-            .eq(PostLike::getTargetId, id).one();
-        if (existing != null) {
-            return Result.fail("已点赞");
-        }
-        PostLike like = new PostLike();
-        like.setUserId(userId);
-        like.setTargetType("post");
-        like.setTargetId(id);
-        like.setCreateTime(LocalDateTime.now());
-        postLikeService.save(like);
-        postService.lambdaUpdate()
-            .setSql("like_count = COALESCE(like_count,0) + 1")
-            .eq(CommunityPost::getId, id).update();
+        postService.likePost(userId, id);
         return Result.ok();
     }
 
     @PostMapping("/post/{id}/collect")
     public Result<Void> collectPost(@PathVariable Long id, HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        PostCollect collect = new PostCollect();
-        collect.setUserId(userId);
-        collect.setTargetType("post");
-        collect.setTargetId(id);
-        collect.setCreateTime(LocalDateTime.now());
-        postCollectService.save(collect);
-        postService.lambdaUpdate()
-            .setSql("collect_count = COALESCE(collect_count,0) + 1")
-            .eq(CommunityPost::getId, id).update();
+        postService.collectPost(userId, id);
         return Result.ok();
     }
 

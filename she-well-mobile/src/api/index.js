@@ -21,7 +21,7 @@ function request(url, options = {}) {
           if (res.data.code === 0 || res.data.code === 200) {
             resolve(res.data.data)
           } else {
-            uni.showToast({ title: res.data.msg || '请求失败', icon: 'none' })
+            uni.showToast({ title: res.data.message || res.data.msg || '请求失败', icon: 'none' })
             reject(res.data)
           }
         } else if (res.statusCode === 401) {
@@ -43,7 +43,7 @@ function request(url, options = {}) {
 
 // ========== 认证 ==========
 export const auth = {
-  sendCode: (phone) => request('/api/auth/send-code', { method: 'POST', data: { phone } }),
+  sendCode: (phone) => request('/api/auth/sendCode', { method: 'POST', data: { phone } }),
   login: (phone, code) => request('/api/auth/login', { method: 'POST', data: { phone, code } }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 }
@@ -59,26 +59,26 @@ export const user = {
 
 // ========== 经期 ==========
 export const period = {
-  list: (params) => request('/api/period/list', { data: params }),
-  create: (data) => request('/api/period', { method: 'POST', data }),
-  update: (id, data) => request('/api/period/' + id, { method: 'PUT', data }),
-  delete: (id) => request('/api/period/' + id, { method: 'DELETE' }),
+  list: (params) => request('/api/period/record/list', { data: params }),
+  create: (data) => request('/api/period/record', { method: 'POST', data }),
+  update: (id, data) => request('/api/period/record/' + id, { method: 'PUT', data }),
+  delete: (id) => request('/api/period/record/' + id, { method: 'DELETE' }),
   prediction: () => request('/api/period/prediction'),
-  stats: () => request('/api/stats/period'),
+  stats: () => request('/api/period/stats'),
 }
 
 // ========== 打卡 ==========
 export const checkin = {
-  list: (params) => request('/api/checkin/list', { data: params }),
-  create: (data) => request('/api/checkin', { method: 'POST', data }),
-  todayStatus: () => request('/api/checkin/today'),
+  list: (params) => request('/api/checkin/record/list', { data: params }),
+  create: (data) => request('/api/checkin/record', { method: 'POST', data }),
+  todayStatus: () => request('/api/checkin/record/today'),
   delete: (id) => request('/api/checkin/' + id, { method: 'DELETE' }),
 }
 
 // ========== 基础体温 ==========
 export const bbt = {
   list: (params) => request('/api/bbt/list', { data: params }),
-  create: (data) => request('/api/bbt', { method: 'POST', data }),
+  create: (data) => request('/api/bbt', { method: 'POST', data: { ...data, measureDate: data.measureDate || data.recordDate } }),
   latest: () => request('/api/bbt/latest'),
   trend: (days) => request('/api/bbt/trend', { data: { days } }),
   delete: (id) => request('/api/bbt/' + id, { method: 'DELETE' }),
@@ -86,24 +86,24 @@ export const bbt = {
 
 // ========== 排卵试纸 ==========
 export const ovulation = {
-  list: () => request('/api/ovulation/list'),
-  create: (data) => request('/api/ovulation', { method: 'POST', data }),
+  list: () => request('/api/period/ovulation/list'),
+  create: (data) => request('/api/period/ovulation', { method: 'POST', data }),
   delete: (id) => request('/api/ovulation/' + id, { method: 'DELETE' }),
 }
 
 // ========== 同房记录 ==========
 export const intercourse = {
   list: () => request('/api/intercourse/list'),
-  create: (data) => request('/api/intercourse', { method: 'POST', data }),
+  create: (data) => request('/api/intercourse', { method: 'POST', data: { ...data, intercourseDate: data.intercourseDate || data.recordDate } }),
   delete: (id) => request('/api/intercourse/' + id, { method: 'DELETE' }),
 }
 
 // ========== 怀孕 ==========
 export const pregnancy = {
-  getRecord: () => request('/api/pregnancy'),
-  create: (data) => request('/api/pregnancy', { method: 'POST', data }),
+  getRecord: () => request('/api/pregnancy/record'),
+  create: (data) => request('/api/pregnancy/record', { method: 'POST', data }),
   update: (id, data) => request('/api/pregnancy/' + id, { method: 'PUT', data }),
-  diaryList: () => request('/api/pregnancy/diary-list'),
+  diaryList: () => request('/api/pregnancy/diary/list'),
   createDiary: (data) => request('/api/pregnancy/diary', { method: 'POST', data }),
 }
 
@@ -118,8 +118,8 @@ export const baby = {
 // ========== 健康报告 ==========
 export const healthReport = {
   generate: (type) => request('/api/health-report/generate?type=' + type, { method: 'POST' }),
-  getLatest: () => request('/api/health-report/latest'),
-  history: () => request('/api/health-report/history'),
+  detail: (id) => request('/api/health-report/' + id),
+  history: () => request('/api/health-report/list'),
 }
 
 // ========== 知识库 ==========
@@ -134,8 +134,8 @@ export const community = {
   topics: () => request('/api/community/topics'),
   posts: (params) => request('/api/community/posts', { data: params }),
   createPost: (data) => request('/api/community/post', { method: 'POST', data }),
-  like: (postId) => request('/api/community/like/' + postId, { method: 'POST' }),
-  collect: (postId) => request('/api/community/collect/' + postId, { method: 'POST' }),
+  like: (postId) => request('/api/community/post/' + postId + '/like', { method: 'POST' }),
+  collect: (postId) => request('/api/community/post/' + postId + '/collect', { method: 'POST' }),
 }
 
 // ========== AI ==========
@@ -143,10 +143,11 @@ export const ai = {
   consult: (question, context) => request('/api/ai/consult', { method: 'POST', data: { question, context } }),
   history: (page, size) => request('/api/ai/history', { data: { page, size } }),
   advice: () => request('/api/ai/advice'),
-  chat: (message, context) => request('/api/ai/chat', { method: 'POST', data: { message, context } }),
-  analyzePeriod: (data) => request('/api/ai/analyze-period', { method: 'POST', data }),
+  chat: (message, context) => request('/api/ai/consult', { method: 'POST', data: { question: message, context } }),
+  analyzePeriod: (data) => request('/api/ai/cycle-analysis', { data }),
   analyzeStrip: (imageBase64) => request('/api/ai/analyze-strip', { method: 'POST', data: { image: imageBase64 } }),
-  healthAdvice: (data) => request('/api/ai/health-advice', { method: 'POST', data: data }),
+  healthAdvice: () => request('/api/ai/advice'),
+  models: () => request('/api/ai/models'),
 }
 
 // ========== 生育力 / 安全期 / 易孕期 ==========
@@ -188,15 +189,15 @@ export const achievement = {
 export const notification = {
   list: () => request('/api/notification/list'),
   unreadCount: () => request('/api/notification/unread-count'),
-  markRead: (id) => request('/api/notification/read/' + id, { method: 'PUT' }),
+  markRead: (id) => request('/api/notification/' + id + '/read', { method: 'PUT' }),
   markAllRead: () => request('/api/notification/read-all', { method: 'PUT' }),
 }
 
 // ========== 发现页 ==========
 export const discovery = {
   banners: () => request('/api/discovery/banners'),
-  activities: () => request('/api/discovery/activities'),
-  recommended: (params) => request('/api/discovery/recommended', { data: params }),
+  activities: () => request('/api/activity/list'),
+  recommended: (params) => request('/api/discovery/recommend-articles', { data: params }),
 }
 
 // ========== 文件上传 ==========
@@ -204,8 +205,9 @@ export const file = {
   upload: (filePath, dir) => {
     return new Promise((resolve, reject) => {
       const token = uni.getStorageSync('sw_token')
+      const uploadType = dir === 'post' ? 'post-image' : (dir || 'post-image')
       uni.uploadFile({
-        url: BASE_URL + '/api/file/upload/' + (dir || 'post'),
+        url: BASE_URL + '/api/file/upload/' + uploadType,
         filePath,
         name: 'file',
         header: { 'Authorization': 'Bearer ' + token },

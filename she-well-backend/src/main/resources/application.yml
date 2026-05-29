@@ -1,5 +1,5 @@
 server:
-  port: 18080
+  port: 8097
   servlet:
     context-path: /
 
@@ -11,8 +11,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://127.0.0.1:3306/she_well?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-    username: root
-    password: 123456
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 5
@@ -23,8 +23,8 @@ spring:
   # ========== Redis ==========
   data:
     redis:
-      host: 127.0.0.1
-      port: 6379
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
       database: 0
       timeout: 5000
       lettuce:
@@ -65,10 +65,10 @@ jwt:
 
 # ========== FTP 文件存储 ==========
 ftp:
-  host: 127.0.0.1
-  port: 21
-  username: anonymous
-  password: ""
+  host: ${FTP_HOST:127.0.0.1}
+  port: ${FTP_PORT:21}
+  username: ${FTP_USERNAME:anonymous}
+  password: ${FTP_PASSWORD:}
   base-path: /
   url-prefix: http://127.0.0.1
   dir:

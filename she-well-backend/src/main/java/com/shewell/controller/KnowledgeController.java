@@ -1,5 +1,7 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.*;
 import com.shewell.service.*;
 import com.shewell.util.Result;
@@ -33,22 +35,12 @@ public class KnowledgeController {
     }
 
     @GetMapping("/articles")
-    public Result<List<KnowledgeArticle>> getArticles(
+    public Result<PaginatedResult<KnowledgeArticle>> getArticles(
             @RequestParam(required = false) Long categoryId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        var query = articleService.lambdaQuery()
-            .eq(categoryId != null, KnowledgeArticle::getCategoryId, categoryId)
-            .eq(KnowledgeArticle::getStatus, 1)
-            .orderByDesc(KnowledgeArticle::getPublishTime);
-        long total = query.count();
-        query.last("LIMIT " + (page - 1) * size + "," + size);
-        var records = new java.util.LinkedHashMap<String, Object>();
-        records.put("records", query.list());
-        records.put("total", total);
-        records.put("page", page);
-        records.put("size", size);
-        return Result.ok((List) query.list());
+        Page<KnowledgeArticle> result = articleService.getArticles(categoryId, page, size);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/article/{id}")

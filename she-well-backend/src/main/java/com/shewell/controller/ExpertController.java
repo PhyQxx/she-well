@@ -1,5 +1,7 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.*;
 import com.shewell.service.*;
 import com.shewell.util.Result;
@@ -43,16 +45,16 @@ public class ExpertController {
     }
 
     @GetMapping("/questions")
-    public Result<List<ExpertQuestion>> getQuestions(
+    public Result<PaginatedResult<ExpertQuestion>> getQuestions(
             @RequestParam(required = false) Long expertId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        var query = questionService.lambdaQuery()
+        var wrapper = questionService.lambdaQuery()
             .eq(expertId != null, ExpertQuestion::getExpertId, expertId)
             .in(ExpertQuestion::getStatus, "pending", "answered")
             .orderByDesc(ExpertQuestion::getCreateTime);
-        query.last("LIMIT " + (page - 1) * size + "," + size);
-        return Result.ok(query.list());
+        Page<ExpertQuestion> result = questionService.page(new Page<>(page, size), wrapper);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/question/{id}")

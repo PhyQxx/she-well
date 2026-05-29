@@ -1,6 +1,7 @@
 package com.shewell.controller;
 
 import cn.hutool.crypto.digest.BCrypt;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.entity.User;
 import com.shewell.entity.UserProfile;
 import com.shewell.service.UserService;
@@ -36,13 +37,10 @@ public class AdminUserController {
         if (mode != null && !mode.isBlank()) {
             query.eq(User::getCurrentMode, mode);
         }
-        long total = query.count();
-        List<User> records = query
-            .orderByDesc(User::getCreateTime)
-            .last("LIMIT " + (page - 1) * pageSize + ", " + pageSize)
-            .list();
+        query.orderByDesc(User::getCreateTime);
+        Page<User> result = userService.page(new Page<>(page, pageSize), query);
         List<Map<String, Object>> list = new ArrayList<>();
-        for (User u : records) {
+        for (User u : result.getRecords()) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", u.getId());
             m.put("nickname", u.getNickname());
@@ -53,7 +51,7 @@ public class AdminUserController {
             m.put("createTime", u.getCreateTime());
             list.add(m);
         }
-        return Result.ok(Map.of("list", list, "total", total, "page", page, "pageSize", pageSize));
+        return Result.ok(Map.of("list", list, "total", result.getTotal(), "page", page, "pageSize", pageSize));
     }
 
     @PutMapping("/{id}/status")

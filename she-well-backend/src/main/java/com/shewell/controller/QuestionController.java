@@ -1,5 +1,6 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.entity.CommunityQuestion;
 import com.shewell.entity.User;
 import com.shewell.service.CommunityQuestionService;
@@ -52,12 +53,9 @@ public class QuestionController {
         if (keyword != null && !keyword.isBlank()) {
             query.like(CommunityQuestion::getTitle, keyword);
         }
-        List<CommunityQuestion> all = query.orderByDesc(CommunityQuestion::getCreateTime).list();
-        int total = all.size();
-        int from = (page - 1) * size;
-        List<CommunityQuestion> paged = all.subList(Math.min(from, total), Math.min(from + size, total));
-        // 填充用户信息
-        List<Map<String, Object>> list = paged.stream().map(q -> {
+        query.orderByDesc(CommunityQuestion::getCreateTime);
+        Page<CommunityQuestion> result = questionService.page(new Page<>(page, size), query);
+        List<Map<String, Object>> list = result.getRecords().stream().map(q -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", q.getId());
             item.put("title", q.getTitle());
@@ -76,7 +74,7 @@ public class QuestionController {
             ) : null);
             return item;
         }).toList();
-        return Result.ok(Map.of("list", list, "total", total));
+        return Result.ok(Map.of("list", list, "total", result.getTotal()));
     }
 
     @GetMapping("/{id}")

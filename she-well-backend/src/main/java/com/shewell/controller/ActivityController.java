@@ -1,5 +1,7 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.Activity;
 import com.shewell.service.ActivityService;
 import com.shewell.util.Result;
@@ -15,13 +17,14 @@ public class ActivityController {
     private final ActivityService activityService;
 
     @GetMapping("/list")
-    public Result<List<Activity>> list(
+    public Result<PaginatedResult<Activity>> list(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return Result.ok(activityService.lambdaQuery()
-            .eq(Activity::getStatus, 1)
-            .orderByDesc(Activity::getCreateTime)
-            .last("LIMIT " + (page - 1) * size + "," + size).list());
+        var wrapper = activityService.lambdaQuery()
+            .eq(Activity::getStatus, "active")
+            .orderByDesc(Activity::getCreateTime);
+        Page<Activity> result = activityService.page(new Page<>(page, size), wrapper);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/{id}")

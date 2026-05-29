@@ -1,5 +1,7 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.Notification;
 import com.shewell.service.NotificationService;
 import com.shewell.service.SystemConfigService;
@@ -41,18 +43,17 @@ public class AiController {
      * 获取 AI 咨询历史
      */
     @GetMapping("/history")
-    public Result<List<Notification>> getHistory(
+    public Result<PaginatedResult<Notification>> getHistory(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        var list = notificationService.lambdaQuery()
+        var wrapper = notificationService.lambdaQuery()
             .eq(Notification::getUserId, userId)
             .eq(Notification::getType, "ai_consult")
-            .orderByDesc(Notification::getCreateTime)
-            .last("LIMIT " + (page - 1) * size + "," + size)
-            .list();
-        return Result.ok(list);
+            .orderByDesc(Notification::getCreateTime);
+        Page<Notification> result = notificationService.page(new Page<>(page, size), wrapper);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     /**
@@ -82,6 +83,22 @@ public class AiController {
         } catch (Exception e) {
             return Result.fail("试纸识别失败：" + e.getMessage());
         }
+    }
+
+    /**
+     * AI 试纸识别（移动端 base64 兼容入口）
+     */
+    @PostMapping("/analyze-strip")
+    public Result<AiService.StripResult> analyzeStrip(@RequestBody AiStripDTO dto) {
+        if (dto == null || dto.getImage() == null || dto.getImage().isBlank()) {
+            return Result.fail("图片不能为空");
+        }
+        String image = dto.getImage();
+        int commaIndex = image.indexOf(',');
+        if (image.startsWith("data:") && commaIndex >= 0) {
+            image = image.substring(commaIndex + 1);
+        }
+        return Result.ok(aiService.recognizeStrip(image));
     }
 
     /**
@@ -136,5 +153,10 @@ public class AiController {
     public static class AiCycleAnalysisVO {
         private String analysis;
         private int months;
+    }
+
+    @Data
+    public static class AiStripDTO {
+        private String image;
     }
 }

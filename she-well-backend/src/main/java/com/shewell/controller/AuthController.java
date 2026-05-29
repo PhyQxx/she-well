@@ -5,6 +5,8 @@ import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.shewell.entity.User;
 import com.shewell.service.SmsService;
+import com.shewell.entity.AdminUser;
+import com.shewell.service.AdminUserService;
 import com.shewell.service.UserService;
 import com.shewell.util.JwtUtil;
 import com.shewell.util.Result;
@@ -26,6 +28,9 @@ public class AuthController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private AdminUserService adminUserService;
 
     @Autowired
     private SmsService smsService;
@@ -141,17 +146,24 @@ public class AuthController {
         if (dto.getUsername() == null || dto.getPassword() == null) {
             return Result.fail("用户名和密码不能为空");
         }
-        // 管理员账号验证 - 从数据库 system_config 表或硬编码
-        // TODO: 后续迁移到数据库管理
-        if ("admin".equals(dto.getUsername()) && "admin123".equals(dto.getPassword())) {
-            String token = JwtUtil.generateToken(0L); // admin 用 userId=0
-            LoginVO vo = new LoginVO();
-            vo.setToken(token);
-            vo.setUserId(0L);
-            vo.setNickname("管理员");
-            return Result.ok(vo);
+        AdminUser admin = adminUserService.lambdaQuery()
+                .eq(AdminUser::getUsername, dto.getUsername())
+                .one();
+        if (admin == null) {
+            return Result.fail("用户名或密码错误");
         }
-        return Result.fail("用户名或密码错误");
+        if (admin.getStatus() != null && admin.getStatus() == 0) {
+            return Result.fail("账号已被禁用");
+        }
+        if (!BCrypt.checkpw(dto.getPassword(), admin.getPassword())) {
+            return Result.fail("用户名或密码错误");
+        }
+        String token = JwtUtil.generateAdminToken(admin.getId());
+        LoginVO vo = new LoginVO();
+        vo.setToken(token);
+        vo.setUserId(admin.getId());
+        vo.setNickname(admin.getNickname());
+        return Result.ok(vo);
     }
 
     @GetMapping("/me")

@@ -1,5 +1,6 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.entity.CommunityPost;
 import com.shewell.entity.CommunityComment;
 import com.shewell.entity.PostAuditLog;
@@ -7,6 +8,7 @@ import com.shewell.service.CommunityPostService;
 import com.shewell.service.CommunityCommentService;
 import com.shewell.service.PostAuditLogService;
 import com.shewell.util.Result;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
@@ -35,25 +37,25 @@ public class AdminCommunityController {
         if (keyword != null && !keyword.isBlank()) {
             query.like(CommunityPost::getTitle, keyword);
         }
-        long total = query.count();
+        query.orderByDesc(CommunityPost::getCreateTime);
+        Page<CommunityPost> result = postService.page(new Page<>(page, pageSize), query);
         return Result.ok(Map.of(
-            "list", query.orderByDesc(CommunityPost::getCreateTime)
-                .last("LIMIT " + (page - 1) * pageSize + ", " + pageSize).list(),
-            "total", total
+            "list", result.getRecords(),
+            "total", result.getTotal()
         ));
     }
 
     @PutMapping("/post/{id}/audit")
-    public Result<Void> auditPost(@PathVariable Long id, @RequestBody Map<String, String> body) {
+    public Result<Void> auditPost(@PathVariable Long id, @RequestBody Map<String, String> body, HttpServletRequest request) {
         String action = body.get("action");
         CommunityPost post = postService.getById(id);
         if (post == null) return Result.fail("帖子不存在");
         post.setStatus("approve".equals(action) ? 1 : 2);
         postService.updateById(post);
-        // 记录审核日志
+        Long adminId = (Long) request.getAttribute("adminId");
         PostAuditLog log = new PostAuditLog();
         log.setPostId(id);
-        log.setAuditorId(1L);
+        log.setAuditorId(adminId);
         log.setAction(action);
         log.setReason(body.getOrDefault("reason", ""));
         log.setCreateTime(LocalDateTime.now());
@@ -81,10 +83,11 @@ public class AdminCommunityController {
         if (keyword != null && !keyword.isBlank()) {
             query.like(CommunityComment::getContent, keyword);
         }
+        query.orderByDesc(CommunityComment::getCreateTime);
+        Page<CommunityComment> result = commentService.page(new Page<>(page, pageSize), query);
         return Result.ok(Map.of(
-            "list", query.orderByDesc(CommunityComment::getCreateTime)
-                .last("LIMIT " + (page - 1) * pageSize + ", " + pageSize).list(),
-            "total", query.count()
+            "list", result.getRecords(),
+            "total", result.getTotal()
         ));
     }
 

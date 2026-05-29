@@ -1,5 +1,7 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.*;
 import com.shewell.service.*;
 import com.shewell.util.Result;
@@ -16,45 +18,32 @@ public class NotificationController {
     @Autowired private NotificationService notificationService;
 
     @GetMapping("/list")
-    public Result<List<Notification>> getNotifications(
+    public Result<PaginatedResult<Notification>> getNotifications(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        var query = notificationService.lambdaQuery()
-            .eq(Notification::getUserId, userId)
-            .orderByDesc(Notification::getCreateTime);
-        query.last("LIMIT " + (page - 1) * size + "," + size);
-        return Result.ok(query.list());
+        Page<Notification> result = notificationService.getUserNotifications(userId, page, size);
+        return Result.ok(new PaginatedResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/unread-count")
     public Result<Long> getUnreadCount(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        long count = notificationService.lambdaQuery()
-            .eq(Notification::getUserId, userId)
-            .eq(Notification::getIsRead, 0).count();
-        return Result.ok(count);
+        return Result.ok(notificationService.getUnreadCount(userId));
     }
 
     @PutMapping("/{id}/read")
-    public Result<Void> markRead(@PathVariable Long id) {
-        Notification n = notificationService.getById(id);
-        n.setIsRead(1);
-        n.setReadTime(java.time.LocalDateTime.now());
-        notificationService.updateById(n);
+    public Result<Void> markRead(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        notificationService.markRead(id, userId);
         return Result.ok();
     }
 
     @PutMapping("/read-all")
     public Result<Void> markAllRead(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        notificationService.lambdaUpdate()
-            .eq(Notification::getUserId, userId)
-            .eq(Notification::getIsRead, 0)
-            .set(Notification::getIsRead, 1)
-            .set(Notification::getReadTime, java.time.LocalDateTime.now())
-            .update();
+        notificationService.markAllRead(userId);
         return Result.ok();
     }
 }

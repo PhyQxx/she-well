@@ -12,6 +12,11 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(BusinessException.class)
+    public Result<Void> handleBusiness(BusinessException e) {
+        return Result.fail(e.getCode(), e.getMessage());
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public Result<Void> handleMaxSize(MaxUploadSizeExceededException e) {
         return Result.fail(413, "文件大小超过限制，请上传小于10MB的文件");

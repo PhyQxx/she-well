@@ -1,5 +1,6 @@
 package com.shewell.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.entity.CommunityAnswer;
 import com.shewell.entity.CommunityQuestion;
 import com.shewell.entity.Expert;
@@ -52,16 +53,13 @@ public class AnswerController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request) {
-        List<CommunityAnswer> all = answerService.lambdaQuery()
+        var wrapper = answerService.lambdaQuery()
             .eq(CommunityAnswer::getQuestionId, questionId)
             .orderByDesc(CommunityAnswer::getIsAdopted)
             .orderByDesc(CommunityAnswer::getLikeCount)
-            .orderByAsc(CommunityAnswer::getCreateTime)
-            .list();
-        int total = all.size();
-        int from = (page - 1) * size;
-        List<CommunityAnswer> paged = all.subList(Math.min(from, total), Math.min(from + size, total));
-        List<Map<String, Object>> list = paged.stream().map(a -> {
+            .orderByAsc(CommunityAnswer::getCreateTime);
+        Page<CommunityAnswer> result = answerService.page(new Page<>(page, size), wrapper);
+        List<Map<String, Object>> list = result.getRecords().stream().map(a -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", a.getId());
             item.put("questionId", a.getQuestionId());
@@ -71,7 +69,7 @@ public class AnswerController {
             item.put("createTime", a.getCreateTime());
             return item;
         }).toList();
-        return Result.ok(Map.of("list", list, "total", total));
+        return Result.ok(Map.of("list", list, "total", result.getTotal()));
     }
 
     @PostMapping("/{id}/like")
