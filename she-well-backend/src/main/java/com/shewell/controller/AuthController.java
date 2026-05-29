@@ -166,6 +166,12 @@ public class AuthController {
         return Result.ok(vo);
     }
 
+    @PostMapping("/logout")
+    public Result<Void> logout() {
+        // JWT 是无状态的，客户端删除 token 即可
+        return Result.ok();
+    }
+
     @GetMapping("/me")
     public Result<User> me(@RequestParam Long userId) {
         User user = userService.getById(userId);

@@ -10,7 +10,9 @@ import com.shewell.util.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -145,6 +147,21 @@ public class HealthReportController {
             advice.append(" 建议每日打卡记录健康状况，有助于获得更准确的分析。");
         }
         report.put("advice", advice.toString());
+
+        // 持久化报告
+        HealthReport entity = new HealthReport();
+        entity.setUserId(userId);
+        entity.setReportType(type);
+        entity.setStartDate(sinceDate);
+        entity.setEndDate(LocalDate.now());
+        entity.setAvgCycleLength(new BigDecimal(avgCycleLength));
+        entity.setAvgPeriodLength(new BigDecimal(avgPeriodLength));
+        entity.setRegularityScore(new BigDecimal(regularityScore));
+        entity.setSymptomSummary(symptomSummary);
+        entity.setAdvice(advice.toString());
+        entity.setCreateTime(LocalDateTime.now());
+        healthReportService.save(entity);
+        report.put("id", entity.getId());
 
         return Result.ok(report);
     }

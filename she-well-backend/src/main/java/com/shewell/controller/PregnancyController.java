@@ -50,6 +50,19 @@ public class PregnancyController {
         return Result.ok(record);
     }
 
+    @PutMapping("/{id}")
+    public Result<Void> updateRecord(@PathVariable Long id, @RequestBody PregnancyRecord update, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        PregnancyRecord existing = pregnancyRecordService.getById(id);
+        if (existing == null || !existing.getUserId().equals(userId)) {
+            return Result.fail("记录不存在");
+        }
+        update.setId(id);
+        update.setUserId(userId);
+        pregnancyRecordService.updateById(update);
+        return Result.ok();
+    }
+
     @PostMapping("/baby-born")
     public Result<Baby> babyBorn(@RequestBody BabyDTO dto, HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");

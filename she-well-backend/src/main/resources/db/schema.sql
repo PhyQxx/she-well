@@ -780,3 +780,16 @@ CREATE TABLE IF NOT EXISTS `admin_user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_admin_user_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `post_report` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT DEFAULT NULL,
+  `post_id` BIGINT DEFAULT NULL,
+  `reason` VARCHAR(500) DEFAULT NULL,
+  `status` VARCHAR(20) DEFAULT 'pending' COMMENT 'pending/resolved/dismissed',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_post_report_post_id` (`post_id`),
+  KEY `idx_post_report_user_id` (`user_id`),
+  KEY `idx_post_report_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

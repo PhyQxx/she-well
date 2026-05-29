@@ -60,6 +60,14 @@ public class CommunityPostServiceImpl extends ServiceImpl<CommunityPostMapper, C
 
     @Override
     public void collectPost(Long userId, Long postId) {
+        PostCollect existing = postCollectService.lambdaQuery()
+            .eq(PostCollect::getUserId, userId)
+            .eq(PostCollect::getTargetType, "post")
+            .eq(PostCollect::getTargetId, postId)
+            .one();
+        if (existing != null) {
+            throw new BusinessException("已收藏");
+        }
         PostCollect collect = new PostCollect();
         collect.setUserId(userId);
         collect.setTargetType("post");
@@ -68,6 +76,40 @@ public class CommunityPostServiceImpl extends ServiceImpl<CommunityPostMapper, C
         postCollectService.save(collect);
         lambdaUpdate()
             .setSql("collect_count = COALESCE(collect_count,0) + 1")
+            .eq(CommunityPost::getId, postId)
+            .update();
+    }
+
+    @Override
+    public void unlikePost(Long userId, Long postId) {
+        PostLike existing = postLikeService.lambdaQuery()
+            .eq(PostLike::getUserId, userId)
+            .eq(PostLike::getTargetType, "post")
+            .eq(PostLike::getTargetId, postId)
+            .one();
+        if (existing == null) {
+            throw new BusinessException("未点赞");
+        }
+        postLikeService.removeById(existing.getId());
+        lambdaUpdate()
+            .setSql("like_count = GREATEST(COALESCE(like_count,0) - 1, 0)")
+            .eq(CommunityPost::getId, postId)
+            .update();
+    }
+
+    @Override
+    public void uncollectPost(Long userId, Long postId) {
+        PostCollect existing = postCollectService.lambdaQuery()
+            .eq(PostCollect::getUserId, userId)
+            .eq(PostCollect::getTargetType, "post")
+            .eq(PostCollect::getTargetId, postId)
+            .one();
+        if (existing == null) {
+            throw new BusinessException("未收藏");
+        }
+        postCollectService.removeById(existing.getId());
+        lambdaUpdate()
+            .setSql("collect_count = GREATEST(COALESCE(collect_count,0) - 1, 0)")
             .eq(CommunityPost::getId, postId)
             .update();
     }

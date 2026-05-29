@@ -55,6 +55,20 @@ public class FileController {
         return upload(file, checkinDir + "/" + userId + "/" + dateDir, name);
     }
 
+    @PostMapping("/upload/{type}")
+    public Result<String> uploadByType(@PathVariable String type, @RequestParam("file") MultipartFile file, HttpServletRequest request) {
+        return switch (type) {
+            case "avatar" -> uploadAvatar(file, request);
+            case "post-image" -> uploadPostImage(file);
+            case "checkin" -> uploadCheckinImage(file, request);
+            default -> {
+                String ext = getExt(file.getOriginalFilename());
+                String name = UUID.randomUUID() + ext;
+                yield upload(file, type, name);
+            }
+        };
+    }
+
     private Result<String> upload(MultipartFile file, String dir, String fileName) {
         if (file.isEmpty()) return Result.fail("文件不能为空");
         long maxSize = 5 * 1024 * 1024;

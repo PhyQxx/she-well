@@ -7,12 +7,14 @@ import com.shewell.entity.CommunityComment;
 import com.shewell.entity.CommunityTopic;
 import com.shewell.entity.PostLike;
 import com.shewell.entity.PostCollect;
+import com.shewell.entity.PostReport;
 import com.shewell.service.*;
 import com.shewell.util.Result;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 
 @RestController
@@ -25,6 +27,7 @@ public class CommunityController {
     private final CommunityCommentService commentService;
     private final PostLikeService postLikeService;
     private final PostCollectService postCollectService;
+    private final PostReportService postReportService;
 
     // ===== 话题广场 =====
     @GetMapping("/topics")
@@ -82,6 +85,33 @@ public class CommunityController {
     public Result<Void> collectPost(@PathVariable Long id, HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         postService.collectPost(userId, id);
+        return Result.ok();
+    }
+
+    @DeleteMapping("/post/{id}/like")
+    public Result<Void> unlikePost(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        postService.unlikePost(userId, id);
+        return Result.ok();
+    }
+
+    @DeleteMapping("/post/{id}/collect")
+    public Result<Void> uncollectPost(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        postService.uncollectPost(userId, id);
+        return Result.ok();
+    }
+
+    @PostMapping("/post/{id}/report")
+    public Result<Void> reportPost(@PathVariable Long id, @RequestBody Map<String, String> body, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        PostReport report = new PostReport();
+        report.setUserId(userId);
+        report.setPostId(id);
+        report.setReason(body.getOrDefault("reason", ""));
+        report.setStatus("pending");
+        report.setCreateTime(LocalDateTime.now());
+        postReportService.save(report);
         return Result.ok();
     }
 

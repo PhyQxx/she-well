@@ -9,5 +9,9 @@ public interface CommunityPostService extends IService<CommunityPost> {
 
     void likePost(Long userId, Long postId);
 
+    void unlikePost(Long userId, Long postId);
+
     void collectPost(Long userId, Long postId);
+
+    void uncollectPost(Long userId, Long postId);
 }

@@ -166,6 +166,45 @@
         </div>
       </div>
     </div>
+
+    <!-- 添加习惯弹窗 -->
+    <el-dialog v-model="habitDialogVisible" title="添加习惯" width="420px" destroy-on-close>
+      <el-form label-width="70px">
+        <el-form-item label="习惯名称" required>
+          <el-input v-model="habitForm.name" placeholder="如：每天喝8杯水" maxlength="20" show-word-limit />
+        </el-form-item>
+        <el-form-item label="图标">
+          <div class="icon-picker">
+            <span
+              v-for="ic in habitIcons"
+              :key="ic"
+              class="icon-option"
+              :class="{ active: habitForm.icon === ic }"
+              @click="habitForm.icon = ic"
+            >{{ ic }}</span>
+          </div>
+        </el-form-item>
+        <el-form-item label="颜色">
+          <div class="color-picker">
+            <span
+              v-for="c in habitColors"
+              :key="c"
+              class="color-option"
+              :class="{ active: habitForm.color === c }"
+              :style="{ background: c }"
+              @click="habitForm.color = c"
+            />
+          </div>
+        </el-form-item>
+        <el-form-item label="分类">
+          <el-input v-model="habitForm.category" placeholder="如：健康、运动、饮食" maxlength="10" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="habitDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="habitSubmitting" @click="submitHabit">确认添加</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -174,7 +213,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ArrowRight, Plus } from '@element-plus/icons-vue'
-import { getPeriodRecords, getHabits, getRecommendArticles } from '@/api'
+import { getPeriodRecords, getHabits, getRecommendArticles, addHabit } from '@/api'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
@@ -186,6 +225,13 @@ const periodRecords = ref<any[]>([])
 const habits = ref<any[]>([])
 const articles = ref<any[]>([])
 const loading = ref(false)
+
+// 添加习惯弹窗
+const habitDialogVisible = ref(false)
+const habitSubmitting = ref(false)
+const habitForm = ref({ name: '', icon: '✨', category: '', color: '#e84393' })
+const habitIcons = ['✨', '💧', '🏃', '🧘', '💊', '🥗', '😴', '📖', '🍎', '🦷', '🧴', '💤']
+const habitColors = ['#e84393', '#6c5ce7', '#00b894', '#fdcb6e', '#0984e3', '#d63031', '#e17055', '#00cec9']
 
 const flowLabels = ['', '极少', '少', '中', '多']
 const flowTagType = (level: number) => {
@@ -231,7 +277,26 @@ function handleAction(action: any) {
 }
 
 function showAddHabit() {
-  // TODO: 打开添加习惯弹窗
+  habitForm.value = { name: '', icon: '✨', category: '', color: '#e84393' }
+  habitDialogVisible.value = true
+}
+
+async function submitHabit() {
+  if (!habitForm.value.name.trim()) {
+    ElMessage.warning('请输入习惯名称')
+    return
+  }
+  habitSubmitting.value = true
+  try {
+    await addHabit(habitForm.value)
+    ElMessage.success('添加成功')
+    habitDialogVisible.value = false
+    loadData()
+  } catch {
+    ElMessage.error('添加失败')
+  } finally {
+    habitSubmitting.value = false
+  }
 }
 
 onMounted(() => {
@@ -474,6 +539,57 @@ onMounted(() => {
       font-size: $she-font-size-sm;
       color: $she-sub;
       font-weight: $she-font-weight-medium;
+    }
+  }
+}
+
+// --------------------------------------------
+// 添加习惯弹窗
+// --------------------------------------------
+.icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $she-space-2;
+
+  .icon-option {
+    font-size: 24px;
+    padding: $she-space-2;
+    border-radius: $she-radius-md;
+    cursor: pointer;
+    transition: all $she-transition-fast;
+    border: 2px solid transparent;
+
+    &:hover {
+      background: $she-primary-bg;
+    }
+
+    &.active {
+      border-color: $she-primary;
+      background: $she-primary-bg;
+    }
+  }
+}
+
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $she-space-2;
+
+  .color-option {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all $she-transition-fast;
+
+    &:hover {
+      transform: scale(1.15);
+    }
+
+    &.active {
+      border-color: $she-text;
+      transform: scale(1.15);
     }
   }
 }

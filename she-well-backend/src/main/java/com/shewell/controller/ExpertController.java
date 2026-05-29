@@ -9,7 +9,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/expert")
@@ -30,6 +32,33 @@ public class ExpertController {
     @GetMapping("/{id}")
     public Result<Expert> getExpert(@PathVariable Long id) {
         return Result.ok(expertService.getById(id));
+    }
+
+    @PostMapping("/apply")
+    public Result<Expert> apply(@RequestBody Expert expert, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        Expert existing = expertService.lambdaQuery().eq(Expert::getUserId, userId).one();
+        if (existing != null) {
+            return Result.fail("已提交过入驻申请");
+        }
+        expert.setUserId(userId);
+        expert.setCertificationStatus("pending");
+        expert.setStatus(0);
+        expert.setAnswerCount(0);
+        expert.setFollowCount(0);
+        expert.setApplyTime(LocalDateTime.now());
+        expertService.save(expert);
+        return Result.ok(expert);
+    }
+
+    @PutMapping("/profile")
+    public Result<Void> updateProfile(@RequestBody Expert expert, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        Expert existing = expertService.lambdaQuery().eq(Expert::getUserId, userId).one();
+        if (existing == null) return Result.fail("专家信息不存在");
+        expert.setId(existing.getId());
+        expertService.updateById(expert);
+        return Result.ok();
     }
 
     // ===== 专家提问 =====
@@ -85,6 +114,24 @@ public class ExpertController {
             .eq(ExpertAnswer::getQuestionId, id)
             .eq(ExpertAnswer::getStatus, 1)
             .orderByDesc(ExpertAnswer::getCreateTime).list());
+    }
+
+    @PutMapping("/question/{questionId}/accept/{answerId}")
+    public Result<Void> acceptAnswer(@PathVariable Long questionId, @PathVariable Long answerId, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        ExpertQuestion question = questionService.getById(questionId);
+        if (question == null || !question.getUserId().equals(userId)) {
+            return Result.fail("无权操作");
+        }
+        ExpertAnswer answer = answerService.getById(answerId);
+        if (answer == null || !answer.getQuestionId().equals(questionId)) {
+            return Result.fail("回答不存在");
+        }
+        answer.setIsAdopted(1);
+        answerService.updateById(answer);
+        question.setStatus("accepted");
+        questionService.updateById(question);
+        return Result.ok();
     }
 
     // ===== 管理端专家审批 =====
