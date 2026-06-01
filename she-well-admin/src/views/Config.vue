@@ -1,74 +1,48 @@
 <template>
   <el-card shadow="hover">
     <template #header>
-      <span style="font-weight:600">系统配置</span>
+      <div class="card-header">
+        <span style="font-weight:600">⚙️ 系统配置</span>
+        <span class="tip-text">AI 相关配置请前往“AI 模型管理”进行设置</span>
+      </div>
     </template>
+    
     <el-form label-width="160px" style="max-width:640px">
-      <el-divider content-position="left">AI 配置</el-divider>
-      <el-form-item label="默认 AI 模型">
-        <el-select v-model="config['ai.default_provider']" style="width:100%">
-          <el-option label="DeepSeek" value="deepseek" />
-          <el-option label="智谱 GLM" value="glm" />
-          <el-option label="MiniMax" value="minimax" />
-        </el-select>
+      <el-divider content-position="left">基础配置</el-divider>
+      <el-form-item label="应用名称">
+        <el-input v-model="config['app.name']" placeholder="SheWell" />
+      </el-form-item>
+      <el-form-item label="应用版本">
+        <el-input v-model="config['app.version']" placeholder="1.0.0" />
+      </el-form-item>
+      <el-form-item label="联系邮箱">
+        <el-input v-model="config['app.contact_email']" placeholder="support@shewell.com" />
       </el-form-item>
 
-      <!-- DeepSeek -->
-      <el-divider content-position="left">DeepSeek</el-divider>
-      <el-form-item label="API URL">
-        <el-input v-model="config['ai.deepseek.url']" placeholder="https://api.deepseek.com/chat/completions" />
+      <el-divider content-position="left">存储与短信</el-divider>
+      <el-form-item label="FTP 服务前缀">
+        <el-input v-model="config['ftp.url_prefix']" placeholder="http://..." />
       </el-form-item>
-      <el-form-item label="API Key">
-        <el-input v-model="config['ai.deepseek.api_key']" type="password" show-password placeholder="sk-..." />
-      </el-form-item>
-      <el-form-item label="模型名">
-        <el-input v-model="config['ai.deepseek.model']" placeholder="deepseek-chat" />
-      </el-form-item>
-      <el-form-item label="Temperature">
-        <el-input-number v-model="deepseekTemp" :min="0" :max="2" :step="0.1" :precision="1" />
-      </el-form-item>
-      <el-form-item label="Max Tokens">
-        <el-input-number v-model="deepseekTokens" :min="100" :max="8000" :step="100" />
+      <el-form-item label="短信签名">
+        <el-input v-model="config['sms.signature']" placeholder="【SheWell】" />
       </el-form-item>
 
-      <!-- GLM -->
-      <el-divider content-position="left">智谱 GLM</el-divider>
-      <el-form-item label="API URL">
-        <el-input v-model="config['ai.glm.url']" placeholder="https://open.bigmodel.cn/api/paas/v4/chat/completions" />
+      <el-divider content-position="left">安全设置</el-divider>
+      <el-form-item label="允许新用户注册">
+        <el-switch
+          v-model="config['auth.allow_register']"
+          active-value="true"
+          inactive-value="false"
+        />
       </el-form-item>
-      <el-form-item label="API Key">
-        <el-input v-model="config['ai.glm.api_key']" type="password" show-password />
-      </el-form-item>
-      <el-form-item label="模型名">
-        <el-input v-model="config['ai.glm.model']" placeholder="glm-4" />
-      </el-form-item>
-      <el-form-item label="Temperature">
-        <el-input-number v-model="glmTemp" :min="0" :max="2" :step="0.1" :precision="1" />
-      </el-form-item>
-      <el-form-item label="Max Tokens">
-        <el-input-number v-model="glmTokens" :min="100" :max="8000" :step="100" />
+      <el-form-item label="验证码有效时长 (分)">
+        <el-input-number v-model="smsTtl" :min="1" :max="60" />
       </el-form-item>
 
-      <!-- MiniMax -->
-      <el-divider content-position="left">MiniMax</el-divider>
-      <el-form-item label="API URL">
-        <el-input v-model="config['ai.minimax.url']" placeholder="https://api.minimax.chat/v1/text/chatcompletion_v2" />
-      </el-form-item>
-      <el-form-item label="API Key">
-        <el-input v-model="config['ai.minimax.api_key']" type="password" show-password />
-      </el-form-item>
-      <el-form-item label="模型名">
-        <el-input v-model="config['ai.minimax.model']" placeholder="MiniMax-Text-01" />
-      </el-form-item>
-      <el-form-item label="Temperature">
-        <el-input-number v-model="minimaxTemp" :min="0" :max="2" :step="0.1" :precision="1" />
-      </el-form-item>
-      <el-form-item label="Max Tokens">
-        <el-input-number v-model="minimaxTokens" :min="100" :max="8000" :step="100" />
-      </el-form-item>
-
-      <el-form-item>
-        <el-button type="primary" :loading="saving" @click="saveConfig">保存配置</el-button>
+      <el-form-item style="margin-top: 40px">
+        <el-button type="primary" size="large" :loading="saving" @click="saveConfig" style="width: 120px">
+          保存配置
+        </el-button>
       </el-form-item>
     </el-form>
   </el-card>
@@ -80,34 +54,21 @@ import { ElMessage } from 'element-plus'
 import { getConfig, saveConfig as saveConfigApi } from '../api'
 
 const config = ref({
-  'ai.default_provider': 'deepseek',
-  'ai.deepseek.url': '',
-  'ai.deepseek.api_key': '',
-  'ai.deepseek.model': '',
-  'ai.deepseek.temperature': '0.7',
-  'ai.deepseek.max_tokens': '2000',
-  'ai.glm.url': '',
-  'ai.glm.api_key': '',
-  'ai.glm.model': '',
-  'ai.glm.temperature': '0.7',
-  'ai.glm.max_tokens': '2000',
-  'ai.minimax.url': '',
-  'ai.minimax.api_key': '',
-  'ai.minimax.model': '',
-  'ai.minimax.temperature': '0.7',
-  'ai.minimax.max_tokens': '2000',
+  'app.name': '',
+  'app.version': '',
+  'app.contact_email': '',
+  'ftp.url_prefix': '',
+  'sms.signature': '',
+  'sms.code_ttl': '5',
+  'auth.allow_register': 'true'
 })
 
 const saving = ref(false)
 
-// 数值类型的双向绑定辅助
-const toNum = (v) => v == null ? null : Number(v)
-const deepseekTemp = computed({ get: () => toNum(config.value['ai.deepseek.temperature']), set: v => config.value['ai.deepseek.temperature'] = String(v) })
-const deepseekTokens = computed({ get: () => toNum(config.value['ai.deepseek.max_tokens']), set: v => config.value['ai.deepseek.max_tokens'] = String(v) })
-const glmTemp = computed({ get: () => toNum(config.value['ai.glm.temperature']), set: v => config.value['ai.glm.temperature'] = String(v) })
-const glmTokens = computed({ get: () => toNum(config.value['ai.glm.max_tokens']), set: v => config.value['ai.glm.max_tokens'] = String(v) })
-const minimaxTemp = computed({ get: () => toNum(config.value['ai.minimax.temperature']), set: v => config.value['ai.minimax.temperature'] = String(v) })
-const minimaxTokens = computed({ get: () => toNum(config.value['ai.minimax.max_tokens']), set: v => config.value['ai.minimax.max_tokens'] = String(v) })
+const smsTtl = computed({
+  get: () => Number(config.value['sms.code_ttl']) || 5,
+  set: (v) => config.value['sms.code_ttl'] = String(v)
+})
 
 async function loadConfig() {
   try {
@@ -120,7 +81,7 @@ async function loadConfig() {
       })
     }
   } catch (e) {
-    console.error('加载配置失败', e)
+    ElMessage.error('加载配置失败')
   }
 }
 
@@ -138,3 +99,16 @@ async function saveConfig() {
 
 onMounted(loadConfig)
 </script>
+
+<style scoped>
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tip-text {
+  font-size: 12px;
+  color: #999;
+  font-weight: 400;
+}
+</style>

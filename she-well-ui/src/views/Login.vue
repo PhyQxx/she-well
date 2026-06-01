@@ -151,17 +151,30 @@ async function handleLogin() {
 // 左侧品牌区
 // --------------------------------------------
 .login-brand {
-  flex: 1;
+  flex: 1.2;
   background: $she-gradient-primary;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
+
+  @media (max-width: 992px) {
+    flex: 1;
+  }
 
   @media (max-width: 768px) {
     display: none;
   }
+}
+
+.brand-bg-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-image: radial-gradient(#fff 2px, transparent 2px);
+  background-size: 30px 30px;
 }
 
 .brand-content {
@@ -172,28 +185,50 @@ async function handleLogin() {
   padding: $she-space-8;
 }
 
+.brand-logo-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-bottom: $she-space-6;
+}
+
 .brand-logo {
-  font-size: 80px;
-  margin-bottom: $she-space-4;
-  animation: float 3s ease-in-out infinite;
+  font-size: 100px;
+  position: relative;
+  z-index: 2;
+  animation: float 4s ease-in-out infinite;
+}
+
+.logo-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+  filter: blur(20px);
+  animation: pulse 4s ease-in-out infinite;
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
 }
 
 .brand-name {
-  font-size: 48px;
-  font-weight: $she-font-weight-bold;
+  font-size: 56px;
+  font-weight: 800;
   margin-bottom: $she-space-2;
-  letter-spacing: 2px;
+  letter-spacing: 4px;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 .brand-slogan {
-  font-size: $she-font-size-lg;
-  opacity: 0.9;
+  font-size: $she-font-size-xl;
+  font-weight: 300;
+  opacity: 0.95;
   margin-bottom: $she-space-12;
+  letter-spacing: 1px;
 }
 
 .brand-features {
@@ -201,111 +236,111 @@ async function handleLogin() {
   flex-direction: column;
   gap: $she-space-4;
   text-align: left;
-  max-width: 280px;
+  max-width: 320px;
   margin: 0 auto;
 }
 
 .feature-item {
   display: flex;
   align-items: center;
-  gap: $she-space-3;
-  padding: $she-space-3 $she-space-4;
-  background: rgba(255,255,255,0.15);
-  border-radius: $she-radius-lg;
-  backdrop-filter: blur(10px);
+  gap: $she-space-4;
+  padding: $she-space-4 $she-space-6;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: $she-radius-xl;
+  backdrop-filter: blur(12px);
   transition: all $she-transition-normal;
 
   &:hover {
-    background: rgba(255,255,255,0.25);
-    transform: translateX(4px);
+    background: rgba(255,255,255,0.2);
+    transform: translateX(10px);
+    border-color: rgba(255,255,255,0.3);
   }
 }
 
 .feature-icon {
-  font-size: $she-font-size-xl;
+  font-size: 28px;
 }
 
 .feature-text {
   font-size: $she-font-size-md;
-  font-weight: $she-font-weight-medium;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 // 装饰圆形
 .deco-circle {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255,255,255,0.1);
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
 
   &.deco-1 {
-    width: 400px;
-    height: 400px;
-    top: -100px;
-    right: -100px;
-    animation: pulse 4s ease-in-out infinite;
+    width: 500px;
+    height: 500px;
+    top: -150px;
+    right: -150px;
+    animation: pulse 6s ease-in-out infinite;
   }
 
   &.deco-2 {
-    width: 300px;
-    height: 300px;
-    bottom: -80px;
-    left: -80px;
-    animation: pulse 4s ease-in-out infinite 1s;
+    width: 400px;
+    height: 400px;
+    bottom: -100px;
+    left: -100px;
+    animation: pulse 6s ease-in-out infinite 1.5s;
   }
 }
 
 @keyframes pulse {
-  0%, 100% { transform: scale(1); opacity: 0.5; }
-  50% { transform: scale(1.1); opacity: 0.8; }
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+  50% { transform: scale(1.05) translate(-10px, -10px); opacity: 0.7; }
 }
 
 // --------------------------------------------
 // 右侧登录表单区
 // --------------------------------------------
 .login-form-area {
-  width: 480px;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: $she-bg;
+  background: #fff;
   padding: $she-space-8;
-
-  @media (max-width: 768px) {
-    width: 100%;
-    padding: $she-space-6;
-  }
 }
 
 .login-card {
   width: 100%;
-  max-width: 380px;
-  animation: slideUp 0.6s ease forwards;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  max-width: 400px;
+  padding: $she-space-4;
 }
 
 .login-header {
-  text-align: center;
+  text-align: left;
   margin-bottom: $she-space-10;
 
   h2 {
-    font-size: $she-font-size-3xl;
-    font-weight: $she-font-weight-bold;
+    font-size: 32px;
+    font-weight: 800;
     color: $she-title;
     margin-bottom: $she-space-2;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -8px;
+      width: 40px;
+      height: 4px;
+      background: $she-primary;
+      border-radius: 2px;
+    }
   }
 
   p {
     color: $she-muted;
     font-size: $she-font-size-md;
+    margin-top: $she-space-4;
   }
 }
 
@@ -317,9 +352,25 @@ async function handleLogin() {
   .form-label {
     display: block;
     font-size: $she-font-size-sm;
-    font-weight: $she-font-weight-medium;
-    color: $she-text;
+    font-weight: 700;
+    color: $she-sub;
     margin-bottom: $she-space-2;
+  }
+
+  :deep(.el-input__wrapper) {
+    box-shadow: none;
+    background: $she-bg;
+    border: 1px solid transparent;
+    padding: 0 $she-space-4;
+    height: 52px;
+    border-radius: $she-radius-lg;
+    transition: all $she-transition-fast;
+
+    &.is-focus {
+      background: #fff;
+      border-color: $she-primary;
+      box-shadow: 0 0 0 4px rgba($she-primary, 0.1);
+    }
   }
 
   .code-input-row {
@@ -331,32 +382,57 @@ async function handleLogin() {
     }
 
     .code-btn {
-      width: 120px;
-      flex-shrink: 0;
+      height: 52px;
+      padding: 0 $she-space-6;
+      border-radius: $she-radius-lg;
+      font-weight: 600;
+      color: $she-primary;
+      border-color: $she-primary-light;
+      background: #fff;
+
+      &:hover {
+        background: $she-primary-bg;
+      }
+
+      &:disabled {
+        color: $she-muted;
+        border-color: $she-border;
+        background: $she-bg;
+      }
     }
   }
 }
 
 .login-btn {
   width: 100%;
-  height: 52px;
+  height: 56px;
   font-size: $she-font-size-lg;
-  font-weight: $she-font-weight-semibold;
-  margin-top: $she-space-4;
+  font-weight: 700;
+  margin-top: $she-space-6;
   border-radius: $she-radius-xl;
   background: $she-gradient-primary;
   border: none;
-  box-shadow: $she-shadow-md;
+  box-shadow: 0 8px 20px rgba($she-primary, 0.2);
   transition: all $she-transition-normal;
 
   &:hover {
-    box-shadow: $she-shadow-lg;
+    box-shadow: 0 12px 25px rgba($she-primary, 0.3);
     transform: translateY(-2px);
   }
 
   &:active {
     transform: translateY(0) scale(0.98);
   }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.8s ease forwards;
+  opacity: 0;
 }
 
 .login-tips {

@@ -75,3 +75,10 @@ export const getTrendStats = (days?: number) => api.get('/admin/stats/trend', { 
 // ===== System Config =====
 export const getConfig = () => api.get('/admin/config')
 export const saveConfig = (data: Record<string, string>) => api.put('/admin/config', data)
+
+// ===== AI Model =====
+export const getAiModelList = () => api.get('/admin/ai-model/list')
+export const createAiModel = (data: any) => api.post('/admin/ai-model', data)
+export const updateAiModel = (data: any) => api.put('/admin/ai-model', data)
+export const deleteAiModel = (id: number) => api.delete(`/admin/ai-model/${id}`)
+export const setAiModelDefault = (id: number) => api.post(`/admin/ai-model/${id}/default`)

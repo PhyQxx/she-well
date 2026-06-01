@@ -2,16 +2,56 @@
    SheWell Mobile Design System - uni.scss
    ============================================ */
 
-/* --------------------------------------------
-// Brand Colors (品牌色系)
-// -------------------------------------------- */
-$she-primary:       #E91E63;
-$she-primary-light: #F48FB1;
-$she-primary-dark:  #C2185B;
-$she-primary-bg:   #FCE4EC;
+:root, page {
+  --she-primary: #E91E63;
+  --she-primary-light: #F48FB1;
+  --she-primary-dark: #C2185B;
+  --she-primary-bg: #FCE4EC;
+  --she-gradient-primary: linear-gradient(135deg, #E91E63, #F48FB1);
+}
 
-/* Shadows */
-// Semantic Colors (语义色系)
+.theme-period {
+  --she-primary: #E91E63;
+  --she-primary-light: #F48FB1;
+  --she-primary-dark: #C2185B;
+  --she-primary-bg: #FCE4EC;
+  --she-gradient-primary: linear-gradient(135deg, #E91E63, #F48FB1);
+}
+
+.theme-trying {
+  --she-primary: #9C27B0;
+  --she-primary-light: #CE93D8;
+  --she-primary-dark: #7B1FA2;
+  --she-primary-bg: #F3E5F5;
+  --she-gradient-primary: linear-gradient(135deg, #9C27B0, #CE93D8);
+}
+
+.theme-pregnant {
+  --she-primary: #4CAF50;
+  --she-primary-light: #A5D6A7;
+  --she-primary-dark: #388E3C;
+  --she-primary-bg: #E8F5E9;
+  --she-gradient-primary: linear-gradient(135deg, #4CAF50, #A5D6A7);
+}
+
+.theme-nursing {
+  --she-primary: #FF9800;
+  --she-primary-light: #FFCC80;
+  --she-primary-dark: #F57C00;
+  --she-primary-bg: #FFF3E0;
+  --she-gradient-primary: linear-gradient(135deg, #FF9800, #FFCC80);
+}
+
+/* --------------------------------------------
+// Brand Colors (映射到 CSS 变量)
+// -------------------------------------------- */
+$she-primary:       var(--she-primary);
+$she-primary-light: var(--she-primary-light);
+$she-primary-dark:  var(--she-primary-dark);
+$she-primary-bg:   var(--she-primary-bg);
+
+/* --------------------------------------------
+// Semantic Colors (原有变量保持，作为辅助)
 // -------------------------------------------- */
 $she-period:   #E91E63;
 $she-trying:   #9C27B0;

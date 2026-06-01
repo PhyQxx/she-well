@@ -8,6 +8,7 @@ const routes: RouteRecordRaw[] = [
     redirect: '/home',
     children: [
       { path: 'home', name: 'Home', component: () => import('../views/Home.vue'), meta: { title: '首页' } },
+      { path: 'ai', name: 'AiChat', component: () => import('../views/AiChat.vue'), meta: { title: 'AI 健康助手' } },
       { path: 'period', name: 'Period', component: () => import('../views/Period.vue'), meta: { title: '经期管理' } },
       { path: 'pregnancy', name: 'Pregnancy', component: () => import('../views/Pregnancy.vue'), meta: { title: '怀孕模式' } },
       { path: 'health', name: 'Health', component: () => import('../views/Health.vue'), meta: { title: '健康数据' } },

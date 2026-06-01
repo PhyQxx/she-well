@@ -99,7 +99,8 @@ export const getHealthReportDetail = (id: number) => api.get(`/health-report/${i
 export const generateHealthReport = (period = 'monthly') => api.post('/health-report/generate', null, { params: { period } })
 
 // ===== AI =====
-export const aiConsult = (data: { question: string; context?: string }) => api.post('/ai/consult', data)
+export const consult = (data: { question: string; context?: string }) => api.post('/ai/consult', data)
+export const getAiHistory = (params: any) => api.get('/ai/history', { params })
 export const getHealthAdvice = () => api.get('/ai/advice')
 export const getCycleAnalysis = (months = 3) => api.get('/ai/cycle-analysis', { params: { months } })
 export const recognizeStrip = (file: File) => {

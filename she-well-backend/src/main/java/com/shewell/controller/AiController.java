@@ -3,10 +3,9 @@ package com.shewell.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.shewell.dto.PaginatedResult;
 import com.shewell.entity.AiChatHistory;
-import com.shewell.entity.Notification;
+import com.shewell.entity.AiModel;
 import com.shewell.service.AiChatHistoryService;
-import com.shewell.service.NotificationService;
-import com.shewell.service.SystemConfigService;
+import com.shewell.service.AiModelService;
 import com.shewell.service.ai.AiService;
 import com.shewell.util.Result;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai")
@@ -25,8 +23,7 @@ import java.util.Map;
 public class AiController {
 
     private final AiService aiService;
-    private final NotificationService notificationService;
-    private final SystemConfigService systemConfigService;
+    private final AiModelService aiModelService;
     private final AiChatHistoryService chatHistoryService;
 
     /**
@@ -37,19 +34,21 @@ public class AiController {
         Long userId = (Long) request.getAttribute("userId");
         String answer = aiService.consult(userId, dto.getQuestion(), dto.getContext());
 
+        String modelName = defaultProvider();
+        
         // 持久化聊天历史
         AiChatHistory history = new AiChatHistory();
         history.setUserId(userId);
         history.setQuestion(dto.getQuestion());
         history.setAnswer(answer);
         history.setContext(dto.getContext());
-        history.setModel(defaultProvider());
+        history.setModel(modelName);
         history.setCreateTime(LocalDateTime.now());
         chatHistoryService.save(history);
 
         AiConsultVO vo = new AiConsultVO();
         vo.setAnswer(answer);
-        vo.setModel(defaultProvider());
+        vo.setModel(modelName);
         vo.setDisclaimer("以上回答仅供参考，不构成医疗建议。如有健康问题，请咨询专业医生。");
         return Result.ok(vo);
     }
@@ -139,8 +138,8 @@ public class AiController {
     }
 
     private String defaultProvider() {
-        String provider = systemConfigService.getConfig("ai.default_provider");
-        return provider != null ? provider : "deepseek";
+        AiModel model = aiModelService.getDefaultModel();
+        return model != null ? model.getName() : "智能助手";
     }
 
     // ===== DTO / VO =====

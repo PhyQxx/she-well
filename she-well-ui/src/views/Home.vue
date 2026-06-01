@@ -1,69 +1,111 @@
 <template>
   <div class="home-page">
     <!-- 欢迎横幅 -->
-    <div class="welcome-banner">
+    <div class="welcome-banner animate-fade-in">
       <div class="welcome-content">
         <h2 class="welcome-title">早上好，{{ auth.nickname || '用户' }} 👋</h2>
         <p class="welcome-sub">今天也要好好关注自己的健康哦~</p>
       </div>
-      <div class="welcome-date">{{ today }}</div>
+      <div class="welcome-date">
+        <div class="date-text">{{ today }}</div>
+        <div class="weather-text">今日宜：保持好心情 🌸</div>
+      </div>
     </div>
 
-    <el-row :gutter="24">
+    <el-row :gutter="24" class="main-content">
       <!-- 左侧：核心数据 -->
-      <el-col :span="16">
+      <el-col :span="16" :xs="24">
         <!-- 今日概览 -->
-        <div class="card overview-card">
+        <div class="card overview-card animate-slide-up">
           <div class="card-header">
-            <span class="card-title">📅 今日概览</span>
-            <el-tag type="primary" size="small">{{ currentMode }}</el-tag>
+            <div class="header-title-group">
+              <span class="card-title">📅 今日概览</span>
+              <span class="card-subtitle">实时监控核心指标</span>
+            </div>
+            <div class="mode-selector">
+              <el-tag :type="currentModeType" effect="dark" round class="mode-tag">{{ currentMode }}</el-tag>
+            </div>
           </div>
           <div class="overview-grid">
-            <div class="stat-card period">
+            <div
+              class="stat-card period"
+              :class="{ active: currentMode === '经期管理' }"
+              @click="router.push('/period')"
+            >
               <div class="stat-icon">🩸</div>
               <div class="stat-content">
                 <div class="stat-num">{{ stats.cycleDay || '--' }}</div>
                 <div class="stat-label">周期第几天</div>
               </div>
+              <div class="stat-badge" v-if="currentMode === '经期管理'">Active</div>
+              <div class="stat-hover-icon"><el-icon><ArrowRight /></el-icon></div>
             </div>
-            <div class="stat-card pregnant">
+            <div
+              class="stat-card pregnant"
+              :class="{ active: currentMode === '怀孕中' }"
+              @click="router.push('/pregnancy')"
+            >
               <div class="stat-icon">📆</div>
               <div class="stat-content">
                 <div class="stat-num">{{ stats.nextPeriod || '--' }}</div>
                 <div class="stat-label">距下次经期</div>
               </div>
+              <div class="stat-badge" v-if="currentMode === '怀孕中'">Active</div>
+              <div class="stat-hover-icon"><el-icon><ArrowRight /></el-icon></div>
             </div>
-            <div class="stat-card trying">
+            <div
+              class="stat-card trying"
+              :class="{ active: currentMode === '备孕中' }"
+              @click="router.push('/pregnancy')"
+            >
               <div class="stat-icon">🎯</div>
               <div class="stat-content">
                 <div class="stat-num">{{ stats.ovulation || '--' }}</div>
                 <div class="stat-label">距排卵日</div>
               </div>
+              <div class="stat-badge" v-if="currentMode === '备孕中'">Active</div>
+              <div class="stat-hover-icon"><el-icon><ArrowRight /></el-icon></div>
             </div>
           </div>
         </div>
 
-        <!-- 近期经期记录 -->
-        <div class="card records-card">
+        <!-- 近期记录 -->
+        <div class="card records-card animate-slide-up" style="animation-delay: 0.1s">
           <div class="card-header">
-            <span class="card-title">📊 近期经期</span>
-            <el-button type="primary" link @click="$router.push('/period')">
-              查看全部 <el-icon><ArrowRight /></el-icon>
-            </el-button>
+            <div class="header-title-group">
+              <span class="card-title">📊 近期记录</span>
+              <span class="card-subtitle">您的健康历史记录</span>
+            </div>
+            <el-radio-group v-model="recordType" size="small" class="record-toggle">
+              <el-radio-button label="period">经期</el-radio-button>
+              <el-radio-button label="symptoms">症状</el-radio-button>
+            </el-radio-group>
           </div>
+          
           <div v-if="periodRecords.length === 0" class="empty-state">
-            <div class="empty-icon">📅</div>
-            <div class="empty-text">暂无经期记录，开始记录吧~</div>
+            <div class="empty-illustration">📅</div>
+            <div class="empty-text">暂无记录，关注健康第一步</div>
+            <el-button type="primary" round size="small" @click="router.push('/period')">立即记录</el-button>
           </div>
+          
           <el-table v-else :data="periodRecords" stripe class="records-table">
-            <el-table-column prop="startDate" label="开始日期" />
-            <el-table-column prop="endDate" label="结束日期" />
-            <el-table-column prop="duration" label="持续天数" />
-            <el-table-column prop="flowLevel" label="流量等级">
+            <el-table-column prop="startDate" label="开始日期" min-width="120" />
+            <el-table-column prop="endDate" label="结束日期" min-width="120" />
+            <el-table-column prop="duration" label="持续天数" align="center" width="100">
               <template #default="{ row }">
-                <el-tag size="small" :type="flowTagType(row.flowLevel)">
+                <span class="duration-text">{{ row.duration }} 天</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="flowLevel" label="流量" width="100">
+              <template #default="{ row }">
+                <el-tag size="small" :type="flowTagType(row.flowLevel)" effect="light" round>
                   {{ flowLabels[row.flowLevel] || '-' }}
                 </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="80" align="center">
+              <template #default>
+                <el-button type="primary" link icon="ArrowRight" @click="router.push('/period')"></el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -71,65 +113,59 @@
       </el-col>
 
       <!-- 右侧：习惯 & 文章 -->
-      <el-col :span="8">
-        <!-- 打卡习惯 -->
-        <div class="card habits-card">
+      <el-col :span="8" :xs="24">
+        <!-- 今日目标 -->
+        <div class="card habits-card animate-slide-up" style="animation-delay: 0.2s">
           <div class="card-header">
-            <span class="card-title">🎯 打卡习惯</span>
-            <el-button type="primary" link @click="$router.push('/checkin')">
-              全部
-            </el-button>
+            <span class="card-title">🎯 今日目标</span>
+            <el-button type="primary" link @click="router.push('/checkin')">查看全部</el-button>
           </div>
           <div class="habits-list">
             <div
               v-for="h in habits"
               :key="h.id"
               class="habit-item"
+              :style="{ '--habit-color': h.color || '#e91e63' }"
             >
               <div class="habit-info">
                 <span class="habit-icon">{{ h.icon || '✨' }}</span>
                 <span class="habit-name">{{ h.name }}</span>
               </div>
-              <el-tag size="small" type="success" effect="plain">
-                已打卡
-              </el-tag>
+              <el-checkbox size="large" checked />
             </div>
+            <el-empty
+              v-if="habits.length === 0"
+              description="开启一个好习惯吧"
+              :image-size="60"
+            />
           </div>
-          <el-empty
-            v-if="habits.length === 0"
-            description="暂无习惯"
-            :image-size="60"
-          />
           <el-button
             class="add-habit-btn"
-            type="primary"
             plain
             @click="showAddHabit"
           >
-            <el-icon><Plus /></el-icon> 添加习惯
+            <el-icon><Plus /></el-icon> 养成新习惯
           </el-button>
         </div>
 
-        <!-- 健康知识 -->
-        <div class="card articles-card">
+        <!-- 知识发现 -->
+        <div class="card articles-card animate-slide-up" style="animation-delay: 0.3s">
           <div class="card-header">
-            <span class="card-title">📰 健康知识</span>
-            <el-button type="primary" link @click="$router.push('/knowledge')">
-              更多
-            </el-button>
+            <span class="card-title">📰 发现知识</span>
+            <el-button type="primary" link @click="loadArticles">换一批</el-button>
           </div>
           <div class="articles-list">
             <div
               v-for="a in articles"
               :key="a.id"
               class="article-item"
-              @click="$router.push('/knowledge')"
+              @click="router.push('/knowledge')"
             >
               <div class="article-info">
                 <div class="article-title">{{ a.title }}</div>
                 <div class="article-meta">
-                  <span>👁️ {{ a.readCount || 0 }}</span>
-                  <span>❤️ {{ a.likeCount || 0 }}</span>
+                  <span class="meta-item"><el-icon><View /></el-icon> {{ a.readCount || 0 }}</span>
+                  <span class="meta-item"><el-icon><Star /></el-icon> {{ a.likeCount || 0 }}</span>
                 </div>
               </div>
               <el-image
@@ -137,39 +173,39 @@
                 :src="a.coverImage"
                 class="article-cover"
                 fit="cover"
-              />
+              >
+                <template #error>
+                  <div class="image-placeholder">📚</div>
+                </template>
+              </el-image>
             </div>
           </div>
-          <el-empty
-            v-if="articles.length === 0"
-            description="暂无推荐文章"
-            :image-size="60"
-          />
         </div>
       </el-col>
     </el-row>
 
-    <!-- 快捷操作 -->
-    <div class="quick-actions">
-      <div class="quick-actions-header">
-        <span class="card-title">⚡ 快捷操作</span>
-      </div>
-      <div class="quick-actions-grid">
+    <!-- 快捷工具区 -->
+    <div class="quick-access-section animate-slide-up" style="animation-delay: 0.4s">
+      <h3 class="section-title">✨ 快捷工具</h3>
+      <div class="quick-access-grid">
         <div
           v-for="action in quickActions"
           :key="action.key"
-          class="quick-action-item"
+          class="quick-access-item"
           @click="handleAction(action)"
         >
-          <div class="action-icon">{{ action.icon }}</div>
-          <div class="action-label">{{ action.label }}</div>
+          <div class="item-icon-wrapper">
+            <span class="item-icon">{{ action.icon }}</span>
+          </div>
+          <div class="item-label">{{ action.label }}</div>
+          <div class="item-desc">{{ action.desc }}</div>
         </div>
       </div>
     </div>
 
     <!-- 添加习惯弹窗 -->
-    <el-dialog v-model="habitDialogVisible" title="添加习惯" width="420px" destroy-on-close>
-      <el-form label-width="70px">
+    <el-dialog v-model="habitDialogVisible" title="添加习惯" width="420px" destroy-on-close align-center>
+      <el-form label-width="70px" label-position="top">
         <el-form-item label="习惯名称" required>
           <el-input v-model="habitForm.name" placeholder="如：每天喝8杯水" maxlength="20" show-word-limit />
         </el-form-item>
@@ -184,7 +220,7 @@
             >{{ ic }}</span>
           </div>
         </el-form-item>
-        <el-form-item label="颜色">
+        <el-form-item label="主题色">
           <div class="color-picker">
             <span
               v-for="c in habitColors"
@@ -196,13 +232,12 @@
             />
           </div>
         </el-form-item>
-        <el-form-item label="分类">
-          <el-input v-model="habitForm.category" placeholder="如：健康、运动、饮食" maxlength="10" />
-        </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="habitDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="habitSubmitting" @click="submitHabit">确认添加</el-button>
+        <div class="dialog-footer">
+          <el-button @click="habitDialogVisible = false" round>取消</el-button>
+          <el-button type="primary" :loading="habitSubmitting" @click="submitHabit" round>确认添加</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -212,21 +247,23 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { ArrowRight, Plus } from '@element-plus/icons-vue'
+import { useAppStore } from '@/stores/app'
+import { ArrowRight, Plus, View, Star } from '@element-plus/icons-vue'
 import { getPeriodRecords, getHabits, getRecommendArticles, addHabit } from '@/api'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const auth = useAuthStore()
+const app = useAppStore()
 
 const stats = ref({ cycleDay: 0, nextPeriod: 0, ovulation: 0 })
 const periodRecords = ref<any[]>([])
 const habits = ref<any[]>([])
 const articles = ref<any[]>([])
 const loading = ref(false)
+const recordType = ref('period')
 
-// 添加习惯弹窗
 const habitDialogVisible = ref(false)
 const habitSubmitting = ref(false)
 const habitForm = ref({ name: '', icon: '✨', category: '', color: '#e84393' })
@@ -240,18 +277,25 @@ const flowTagType = (level: number) => {
 }
 
 const today = dayjs().format('YYYY年MM月DD日 ddd')
-const currentMode = computed(() => {
-  // 可从用户设置获取当前模式
-  return '经期管理'
+const currentMode = computed(() => app.modeLabel)
+
+const currentModeType = computed(() => {
+  const map: Record<string, string> = {
+    '经期管理': 'danger',
+    '备孕中': 'warning',
+    '怀孕中': 'success',
+    '妈妈模式': 'primary'
+  }
+  return map[currentMode.value] || 'primary'
 })
 
 const quickActions = [
-  { key: 'period', icon: '🩸', label: '记录经期', path: '/period' },
-  { key: 'bbt', icon: '🌡️', label: '记录体温', path: '/checkin?type=bbt' },
-  { key: 'strip', icon: '🧪', label: '排卵试纸', path: '/checkin?type=strip' },
-  { key: 'intercourse', icon: '💕', label: '同房记录', path: '/checkin?type=intercourse' },
-  { key: 'ai', icon: '🤖', label: 'AI健康助手', path: '/ai' },
-  { key: 'report', icon: '📊', label: '健康报告', path: '/health' },
+  { key: 'period', icon: '🩸', label: '记录经期', path: '/period', desc: '轻松记录周期' },
+  { key: 'bbt', icon: '🌡️', label: '基础体温', path: '/checkin?type=bbt', desc: '把握排卵规律' },
+  { key: 'strip', icon: '🧪', label: '排卵试纸', path: '/checkin?type=strip', desc: '精准测排卵' },
+  { key: 'intercourse', icon: '💕', label: '同房记录', path: '/checkin?type=intercourse', desc: '甜蜜生活记录' },
+  { key: 'ai', icon: '🤖', label: 'AI助手', path: '/ai', desc: '健康咨询解答' },
+  { key: 'report', icon: '📊', label: '健康报告', path: '/health', desc: '多维数据分析' },
 ]
 
 async function loadData() {
@@ -269,6 +313,15 @@ async function loadData() {
     ElMessage.error('数据加载失败')
   } finally {
     loading.value = false
+  }
+}
+
+async function loadArticles() {
+  try {
+    const res = await getRecommendArticles(5)
+    articles.value = res?.data || res || []
+  } catch {
+    ElMessage.error('获取文章失败')
   }
 }
 
@@ -324,6 +377,19 @@ onMounted(() => {
   align-items: center;
   margin-bottom: $she-space-6;
   color: #fff;
+  box-shadow: $she-shadow-lg;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '🌸';
+    position: absolute;
+    right: -20px;
+    bottom: -20px;
+    font-size: 120px;
+    opacity: 0.1;
+    transform: rotate(-15deg);
+  }
 
   .welcome-title {
     font-size: $she-font-size-2xl;
@@ -333,264 +399,320 @@ onMounted(() => {
 
   .welcome-sub {
     font-size: $she-font-size-md;
-    opacity: 0.9;
+    opacity: 0.95;
   }
 
   .welcome-date {
-    font-size: $she-font-size-lg;
-    opacity: 0.85;
     text-align: right;
+    .date-text {
+      font-size: $she-font-size-lg;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .weather-text {
+      font-size: $she-font-size-xs;
+      opacity: 0.8;
+    }
+  }
+}
+
+// --------------------------------------------
+// 通用卡片样式增强
+// --------------------------------------------
+.card {
+  @include soft-card;
+  margin-bottom: $she-space-6;
+  transition: all $she-transition-normal;
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: $she-space-4;
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-title {
+      font-size: $she-font-size-md;
+      font-weight: 700;
+      color: $she-title;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: $she-muted;
+      font-weight: 400;
+    }
   }
 }
 
 // --------------------------------------------
 // 概览卡片
 // --------------------------------------------
-.overview-card {
-  margin-bottom: $she-space-6;
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $she-space-4;
+}
 
-  .overview-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: $she-space-4;
-    margin-top: $she-space-4;
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: $she-space-4;
+  padding: $she-space-5;
+  border-radius: $she-radius-xl;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all $she-transition-normal;
+  background: $she-bg;
+  color: $she-text;
+  border: 1px solid $she-border;
+
+  &.active {
+    color: #fff;
+    border: none;
+    transform: translateY(-4px);
+    box-shadow: $she-shadow-lg;
+    
+    &.period { background: linear-gradient(135deg, $she-period, lighten($she-period, 12%)); }
+    &.pregnant { background: linear-gradient(135deg, $she-pregnant, lighten($she-pregnant, 12%)); }
+    &.trying { background: linear-gradient(135deg, $she-trying, lighten($she-trying, 12%)); }
   }
 
-  .stat-card {
-    display: flex;
-    align-items: center;
-    gap: $she-space-4;
-    padding: $she-space-5;
-    border-radius: $she-radius-xl;
-    color: #fff;
+  &:not(.active):hover {
+    background: $she-white;
+    border-color: $she-primary-light;
+    transform: translateY(-2px);
+  }
 
-    .stat-icon {
-      font-size: 36px;
-    }
+  .stat-icon { font-size: 36px; }
+  .stat-num { font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 12px; opacity: 0.8; }
 
-    .stat-num {
-      font-size: $she-font-size-2xl;
-      font-weight: $she-font-weight-bold;
-    }
+  .stat-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: $she-radius-full;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
 
-    .stat-label {
-      font-size: $she-font-size-sm;
-      opacity: 0.9;
-    }
+  .stat-hover-icon {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    opacity: 0;
+    transition: all $she-transition-fast;
+    transform: translateX(10px);
+  }
 
-    &.period {
-      background: linear-gradient(135deg, $she-period, lighten($she-period, 10%));
-    }
-    &.pregnant {
-      background: linear-gradient(135deg, $she-pregnant, lighten($she-pregnant, 10%));
-    }
-    &.trying {
-      background: linear-gradient(135deg, $she-trying, lighten($she-trying, 10%));
-    }
+  &:hover .stat-hover-icon {
+    opacity: 0.8;
+    transform: translateX(0);
   }
 }
 
 // --------------------------------------------
-// 记录卡片
+// 记录列表
 // --------------------------------------------
-.records-card {
-  .records-table {
-    margin-top: $she-space-4;
-    border-radius: $she-radius-lg;
-    overflow: hidden;
+.records-table {
+  border-radius: $she-radius-lg;
+  overflow: hidden;
+  
+  :deep(.el-table__header) {
+    th {
+      background-color: $she-bg;
+      color: $she-muted;
+      font-weight: 600;
+      font-size: 12px;
+    }
   }
+
+  .duration-text {
+    font-weight: 700;
+    color: $she-primary;
+  }
+}
+
+.empty-state {
+  padding: $she-space-10 0;
+  text-align: center;
+  .empty-illustration { font-size: 48px; margin-bottom: $she-space-2; }
+  .empty-text { color: $she-muted; margin-bottom: $she-space-4; font-size: $she-font-size-sm; }
 }
 
 // --------------------------------------------
 // 习惯卡片
 // --------------------------------------------
-.habits-card {
-  margin-bottom: $she-space-6;
+.habits-list {
+  display: flex;
+  flex-direction: column;
+  gap: $she-space-3;
+  margin-bottom: $she-space-4;
+}
 
-  .habits-list {
-    margin-top: $she-space-4;
-  }
+.habit-item {
+  @include flex-between;
+  padding: $she-space-3 $she-space-4;
+  background: $she-bg;
+  border-radius: $she-radius-lg;
+  border-left: 4px solid var(--habit-color);
+  transition: all $she-transition-fast;
 
-  .habit-item {
-    @include flex-between;
-    padding: $she-space-3 0;
-    border-bottom: 1px solid $she-border;
-
-    &:last-of-type {
-      border-bottom: none;
-    }
+  &:hover {
+    background: $she-white;
+    box-shadow: $she-shadow-sm;
+    transform: translateX(4px);
   }
 
   .habit-info {
     display: flex;
     align-items: center;
     gap: $she-space-3;
-
-    .habit-icon {
-      font-size: $she-font-size-xl;
-    }
-
-    .habit-name {
-      font-size: $she-font-size-md;
-      color: $she-text;
-    }
-  }
-
-  .add-habit-btn {
-    width: 100%;
-    margin-top: $she-space-4;
-    border-style: dashed;
+    .habit-icon { font-size: 18px; }
+    .habit-name { font-size: $she-font-size-sm; font-weight: 500; color: $she-text; }
   }
 }
 
+.add-habit-btn {
+  width: 100%;
+  border-style: dashed;
+  height: 44px;
+  border-radius: $she-radius-lg;
+  font-weight: 600;
+}
+
 // --------------------------------------------
-// 文章卡片
+// 文章列表
 // --------------------------------------------
-.articles-card {
-  .articles-list {
-    margin-top: $she-space-4;
+.article-item {
+  display: flex;
+  gap: $she-space-4;
+  padding: $she-space-2;
+  border-radius: $she-radius-md;
+  cursor: pointer;
+  transition: all $she-transition-fast;
+
+  &:hover {
+    background: $she-bg;
+    .article-title { color: $she-primary; }
+    .article-cover { transform: scale(1.05); }
   }
 
-  .article-item {
-    @include flex-between;
-    padding: $she-space-3 0;
-    border-bottom: 1px solid $she-border;
-    cursor: pointer;
-    transition: all $she-transition-fast;
-
-    &:last-of-type {
-      border-bottom: none;
-    }
-
-    &:hover {
-      padding-left: $she-space-2;
-    }
+  .article-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 0;
   }
 
   .article-title {
     @include text-ellipsis(2);
     font-size: $she-font-size-sm;
+    font-weight: 600;
+    line-height: 1.4;
     color: $she-text;
-    margin-bottom: $she-space-1;
-    max-width: 180px;
   }
 
   .article-meta {
     display: flex;
     gap: $she-space-3;
-    font-size: $she-font-size-xs;
+    font-size: 11px;
     color: $she-muted;
+    .meta-item { display: flex; align-items: center; gap: 4px; }
   }
 
   .article-cover {
-    width: 60px;
+    width: 80px;
     height: 60px;
     border-radius: $she-radius-md;
-    margin-left: $she-space-3;
+    box-shadow: $she-shadow-sm;
   }
 }
 
 // --------------------------------------------
-// 快捷操作
+// 快捷入口
 // --------------------------------------------
-.quick-actions {
+.quick-access-section {
+  margin-top: $she-space-8;
+  .section-title { font-size: $she-font-size-lg; font-weight: 700; color: $she-title; margin-bottom: $she-space-4; }
+}
+
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: $she-space-4;
+}
+
+.quick-access-item {
   @include soft-card;
-  margin-top: $she-space-6;
+  padding: $she-space-5;
+  text-align: center;
+  cursor: pointer;
+  transition: all $she-transition-normal;
 
-  .quick-actions-header {
-    margin-bottom: $she-space-4;
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: $she-shadow-lg;
+    .item-icon-wrapper { background: $she-primary; color: #fff; transform: scale(1.1); }
   }
 
-  .quick-actions-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: $she-space-4;
-
-    @media (max-width: 1200px) {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .quick-action-item {
+  .item-icon-wrapper {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto $she-space-3;
+    background: $she-primary-bg;
+    color: $she-primary;
+    border-radius: 16px;
     @include flex-center;
-    flex-direction: column;
-    padding: $she-space-5;
-    background: $she-bg;
-    border-radius: $she-radius-xl;
-    cursor: pointer;
     transition: all $she-transition-normal;
-
-    &:hover {
-      background: $she-primary-bg;
-      transform: translateY(-2px);
-
-      .action-icon {
-        transform: scale(1.1);
-      }
-    }
-
-    .action-icon {
-      font-size: 36px;
-      margin-bottom: $she-space-2;
-      transition: transform $she-transition-normal;
-    }
-
-    .action-label {
-      font-size: $she-font-size-sm;
-      color: $she-sub;
-      font-weight: $she-font-weight-medium;
-    }
   }
+
+  .item-icon { font-size: 24px; }
+  .item-label { font-size: $she-font-size-sm; font-weight: 700; color: $she-title; margin-bottom: 2px; }
+  .item-desc { font-size: 11px; color: $she-muted; }
 }
 
 // --------------------------------------------
-// 添加习惯弹窗
+// 弹窗样式
 // --------------------------------------------
 .icon-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $she-space-2;
-
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
   .icon-option {
-    font-size: 24px;
-    padding: $she-space-2;
+    @include flex-center;
+    height: 40px;
+    font-size: 20px;
+    background: $she-bg;
     border-radius: $she-radius-md;
     cursor: pointer;
-    transition: all $she-transition-fast;
     border: 2px solid transparent;
-
-    &:hover {
-      background: $she-primary-bg;
-    }
-
-    &.active {
-      border-color: $she-primary;
-      background: $she-primary-bg;
-    }
+    &.active { border-color: $she-primary; background: $she-white; }
   }
 }
 
 .color-picker {
   display: flex;
-  flex-wrap: wrap;
-  gap: $she-space-2;
-
+  gap: 10px;
   .color-option {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     cursor: pointer;
-    border: 3px solid transparent;
-    transition: all $she-transition-fast;
-
-    &:hover {
-      transform: scale(1.15);
-    }
-
-    &.active {
-      border-color: $she-text;
-      transform: scale(1.15);
-    }
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px $she-border;
+    &.active { box-shadow: 0 0 0 2px $she-primary; }
   }
 }
 
@@ -598,19 +720,17 @@ onMounted(() => {
 // 响应式
 // --------------------------------------------
 @media (max-width: 1200px) {
-  .el-col-16 {
-    width: 100% !important;
-  }
-  .el-col-8 {
-    width: 100% !important;
-  }
-
-  .overview-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-  }
-
-  .quick-actions-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-  }
+  .quick-access-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+@media (max-width: 768px) {
+  .overview-grid { grid-template-columns: 1fr; }
+  .quick-access-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+// --------------------------------------------
+// 动画定义
+// --------------------------------------------
+.animate-fade-in { @include fade-in; }
+.animate-slide-up { @include slide-up; opacity: 0; }
 </style>

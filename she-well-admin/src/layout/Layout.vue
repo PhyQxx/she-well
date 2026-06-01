@@ -62,6 +62,11 @@
           <span class="menu-text">社区管理</span>
         </el-menu-item>
 
+        <el-menu-item index="/ai-model">
+          <span class="menu-icon">🤖</span>
+          <span class="menu-text">AI模型管理</span>
+        </el-menu-item>
+
         <el-menu-item index="/config">
           <span class="menu-icon">⚙️</span>
           <span class="menu-text">系统配置</span>

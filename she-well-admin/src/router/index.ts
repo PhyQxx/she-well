@@ -17,6 +17,7 @@ const router = createRouter({
         { path: 'question', name: 'Question', component: () => import('@/views/Question.vue') },
         { path: 'activity', name: 'Activity', component: () => import('@/views/Activity.vue') },
         { path: 'community', name: 'Community', component: () => import('@/views/Community.vue') },
+        { path: 'ai-model', name: 'AiModel', component: () => import('@/views/AiModel.vue') },
         { path: 'config', name: 'Config', component: () => import('@/views/Config.vue') },
       ]
     }

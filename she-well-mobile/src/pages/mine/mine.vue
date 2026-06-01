@@ -1,54 +1,68 @@
 <template>
   <view class="mine-page">
     <!-- 用户信息卡片 -->
-    <view class="profile-header">
-      <view class="profile-bg"></view>
+    <view class="profile-header animate-fade-in">
+      <view class="profile-bg-wrapper">
+        <view class="profile-bg-pattern"></view>
+        <view class="profile-bg-blur"></view>
+      </view>
       <view class="profile-content">
         <view class="profile-main">
-          <image class="avatar" :src="avatar || '/static/avatar-default.png'" mode="aspectFill" />
+          <view class="avatar-wrapper">
+            <image class="avatar" :src="avatar || '/static/avatar-default.png'" mode="aspectFill" />
+            <view class="avatar-ring"></view>
+          </view>
           <view class="user-info">
-            <view class="nickname">{{ nickname || '未登录' }}</view>
+            <view class="nickname-row">
+              <text class="nickname">{{ nickname || '小仙女' }}</text>
+              <text class="vip-badge" v-if="isLoggedIn">PRO</text>
+            </view>
             <view class="user-mode" v-if="modeLabel">
-              <text class="mode-tag">{{ modeLabel }}</text>
+              <view class="mode-tag-glass">
+                <text class="dot"></text>
+                {{ modeLabel }}
+              </view>
             </view>
           </view>
-          <view class="edit-btn" @click="toSettings">
-            <text>⚙️</text>
+          <view class="header-actions">
+            <view class="action-circle-btn" @click="toSettings">
+              <text class="icon">⚙️</text>
+            </view>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 统计数据 -->
-    <view class="stats-row">
+    <!-- 统计数据 - 悬浮效果 -->
+    <view class="stats-card animate-slide-up">
       <view class="stat-item" @click="toStats('cycle')">
-        <view class="stat-num">{{ statsData.checkinDays }}</view>
-        <view class="stat-label">打卡天数</view>
+        <text class="stat-num">{{ statsData.checkinDays }}</text>
+        <text class="stat-label">打卡天数</text>
       </view>
-      <view class="stat-divider"></view>
       <view class="stat-item" @click="toStats('period')">
-        <view class="stat-num">{{ statsData.periodCount }}</view>
-        <view class="stat-label">记录经期</view>
+        <text class="stat-num">{{ statsData.periodCount }}</text>
+        <text class="stat-label">记录经期</text>
       </view>
-      <view class="stat-divider"></view>
       <view class="stat-item" @click="toCommunity">
-        <view class="stat-num">{{ statsData.postCount }}</view>
-        <view class="stat-label">发布帖子</view>
+        <text class="stat-num">{{ statsData.postCount }}</text>
+        <text class="stat-label">发布动态</text>
       </view>
-      <view class="stat-divider"></view>
       <view class="stat-item">
-        <view class="stat-num">{{ statsData.achievementCount }}</view>
-        <view class="stat-label">获得成就</view>
+        <text class="stat-num">{{ statsData.achievementCount }}</text>
+        <text class="stat-label">获得成就</text>
       </view>
     </view>
 
-    <!-- 成就展示 -->
-    <view class="section-card" @click="toAchievement">
-      <view class="section-header">
-        <text class="section-title">🏆 我的成就</text>
-        <text class="section-more">查看全部 &gt;</text>
+    <!-- 成就展示 - 增强视觉 -->
+    <view class="section-container animate-slide-up" style="animation-delay: 0.1s">
+      <view class="section-header" @click="toAchievement">
+        <view class="header-left">
+          <text class="header-icon">🏆</text>
+          <text class="section-title">荣誉成就</text>
+        </view>
+        <text class="section-more">查看勋章墙 ></text>
       </view>
-      <scroll-view class="achievement-scroll" scroll-x>
+      <scroll-view class="achievement-scroll" scroll-x show-scrollbar="false">
         <view class="achievement-list">
           <view
             v-for="a in achievements"
@@ -56,64 +70,78 @@
             class="achievement-badge"
             :class="{ locked: !a.unlocked }"
           >
-            <text class="badge-icon">{{ a.icon || '🏆' }}</text>
+            <view class="badge-bg">
+              <text class="badge-icon">{{ a.icon || '🏆' }}</text>
+            </view>
             <text class="badge-name">{{ a.name }}</text>
           </view>
           <view class="achievement-empty" v-if="!achievements.length">
-            <text class="empty-text">暂无成就，继续努力~</text>
+            <text class="empty-text">完成打卡即可获得成就哦 ✨</text>
+          </view>
+          <view class="achievement-more-card" v-if="achievements.length >= 6" @click="toAchievement">
+            <text class="more-icon">...</text>
+            <text class="more-text">更多</text>
           </view>
         </view>
       </scroll-view>
     </view>
 
-    <!-- 功能菜单 -->
-    <view class="menu-card">
-      <view class="menu-item" @click="toKnowledge">
-        <text class="menu-icon">📖</text>
-        <text class="menu-label">健康知识</text>
-        <text class="menu-arrow">&gt;</text>
+    <!-- 功能菜单 - 网格化设计 -->
+    <view class="grid-menu-container animate-slide-up" style="animation-delay: 0.2s">
+      <view class="grid-menu">
+        <view class="grid-item" @click="toKnowledge">
+          <view class="item-icon-box blue"><text>📖</text></view>
+          <text class="item-label">知识库</text>
+        </view>
+        <view class="grid-item" @click="toReport">
+          <view class="item-icon-box purple"><text>📊</text></view>
+          <text class="item-label">健康报告</text>
+        </view>
+        <view class="grid-item" @click="toFertility">
+          <view class="item-icon-box green"><text>🌈</text></view>
+          <text class="item-label">生育评估</text>
+        </view>
+        <view class="grid-item" @click="toReminder">
+          <view class="item-icon-box orange"><text>⏰</text></view>
+          <text class="item-label">健康提醒</text>
+        </view>
       </view>
-      <view class="menu-item" @click="toCommunity">
-        <text class="menu-icon">💬</text>
-        <text class="menu-label">姐妹社区</text>
-        <text class="menu-arrow">&gt;</text>
-      </view>
+    </view>
+
+    <!-- 列表菜单 -->
+    <view class="list-menu animate-slide-up" style="animation-delay: 0.3s">
       <view class="menu-item" @click="toExpert">
-        <text class="menu-icon">👩‍⚕️</text>
-        <text class="menu-label">专家问答</text>
-        <text class="menu-arrow">&gt;</text>
-      </view>
-      <view class="menu-item" @click="toReport">
-        <text class="menu-icon">📊</text>
-        <text class="menu-label">健康报告</text>
-        <text class="menu-arrow">&gt;</text>
-      </view>
-      <view class="menu-item" @click="toFertility">
-        <text class="menu-icon">🌈</text>
-        <text class="menu-label">生育力评估</text>
-        <text class="menu-arrow">&gt;</text>
-      </view>
-      <view class="menu-item" @click="toReminder">
-        <text class="menu-icon">⏰</text>
-        <text class="menu-label">健康提醒</text>
-        <text class="menu-arrow">&gt;</text>
+        <view class="menu-left">
+          <text class="menu-icon">👩‍⚕️</text>
+          <text class="menu-label">专家问答</text>
+        </view>
+        <text class="menu-arrow">></text>
       </view>
       <view class="menu-item" @click="toNotification">
-        <text class="menu-icon">🔔</text>
-        <text class="menu-label">消息通知</text>
-        <text class="menu-arrow">&gt;</text>
+        <view class="menu-left">
+          <text class="menu-icon">🔔</text>
+          <text class="menu-label">消息通知</text>
+        </view>
+        <view class="menu-right">
+          <text class="unread-dot" v-if="hasUnread"></text>
+          <text class="menu-arrow">></text>
+        </view>
       </view>
       <view class="menu-item" @click="toSettings">
-        <text class="menu-icon">⚙️</text>
-        <text class="menu-label">设置</text>
-        <text class="menu-arrow">&gt;</text>
+        <view class="menu-left">
+          <text class="menu-icon">⚙️</text>
+          <text class="menu-label">账号设置</text>
+        </view>
+        <text class="menu-arrow">></text>
       </view>
     </view>
 
     <!-- 退出登录 -->
-    <view class="logout-btn" @click="logout" v-if="isLoggedIn">
-      <text>退出登录</text>
+    <view class="logout-section animate-slide-up" style="animation-delay: 0.4s" v-if="isLoggedIn">
+      <button class="logout-btn-alt" @click="logout">退出登录</button>
     </view>
+    
+    <view class="tabbar-placeholder" />
   </view>
 </template>
 
@@ -125,6 +153,7 @@ const nickname = ref('')
 const avatar = ref('')
 const modeLabel = ref('')
 const isLoggedIn = ref(true)
+const hasUnread = ref(true)
 const statsData = ref({ checkinDays: 0, periodCount: 0, postCount: 0, achievementCount: 0 })
 const achievements = ref([])
 
@@ -132,10 +161,10 @@ async function loadProfile() {
   try {
     const res = await user.getProfile()
     if (res.data) {
-      nickname.value = res.data.nickname || '用户'
+      nickname.value = res.data.nickname || '小仙女'
       avatar.value = res.data.avatar || ''
       const modeMap = { period: '经期模式', trying: '备孕模式', pregnancy: '怀孕模式', nursing: '育儿模式' }
-      modeLabel.value = modeMap[res.data.currentMode] || ''
+      modeLabel.value = modeMap[res.data.currentMode] || '健康管理'
     }
   } catch {}
 }
@@ -167,7 +196,7 @@ async function loadAchievements() {
 }
 
 function toStats(type) { uni.showToast({ title: '数据统计', icon: 'none' }) }
-function toCommunity() { uni.navigateTo({ url: '/pages/qa/list' }) }
+function toCommunity() { uni.switchTab({ url: '/pages/index/index' }) }
 function toExpert() { uni.showToast({ title: '专家问答', icon: 'none' }) }
 function toReport() { uni.navigateTo({ url: '/pages/report/index' }) }
 function toKnowledge() { uni.showToast({ title: '健康知识', icon: 'none' }) }
@@ -180,7 +209,8 @@ function toReminder() { uni.navigateTo({ url: '/pages/reminder/index' }) }
 function logout() {
   uni.showModal({
     title: '提示',
-    content: '确定退出登录？',
+    content: '确定退出当前的登录账号吗？',
+    confirmColor: '#E91E63',
     success: res => {
       if (res.confirm) {
         uni.removeStorageSync('sw_token')
@@ -209,242 +239,384 @@ onMounted(() => {
 .mine-page {
   min-height: 100vh;
   background: $she-bg;
-  padding-bottom: 48rpx;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-// 用户信息头部
+// --------------------------------------------
+// 增强型头部
+// --------------------------------------------
 .profile-header {
   position: relative;
+  height: 420rpx;
+  overflow: hidden;
 }
 
-.profile-bg {
-  height: 280rpx;
+.profile-bg-wrapper {
+  position: absolute;
+  inset: 0;
   background: $she-gradient-primary;
-  border-radius: 0 0 48rpx 48rpx;
+}
+
+.profile-bg-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.15) 2rpx, transparent 2rpx);
+  background-size: 40rpx 40rpx;
+  opacity: 0.5;
+}
+
+.profile-bg-blur {
+  position: absolute;
+  bottom: -100rpx;
+  right: -100rpx;
+  width: 400rpx;
+  height: 400rpx;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+  filter: blur(40rpx);
 }
 
 .profile-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 0 32rpx;
+  position: relative;
+  z-index: 10;
+  padding: 120rpx 40rpx 0;
 }
 
 .profile-main {
   display: flex;
   align-items: center;
-  padding-top: 120rpx;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
 }
 
 .avatar {
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 70rpx;
-  border: 6rpx solid rgba(255,255,255,0.9);
-  background: $she-white;
-  box-shadow: 0 8rpx 32rpx rgba($she-primary, 0.3);
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 8rpx solid rgba(255,255,255,0.3);
+  background: #fff;
+}
+
+.avatar-ring {
+  position: absolute;
+  inset: -12rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(255,255,255,0.5);
+  animation: pulse 3s infinite;
 }
 
 .user-info {
   flex: 1;
-  margin-left: 28rpx;
+  margin-left: 32rpx;
+}
+
+.nickname-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
 }
 
 .nickname {
-  font-size: 40rpx;
-  font-weight: 700;
+  font-size: 44rpx;
+  font-weight: 800;
   color: #fff;
-  margin-bottom: 8rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.1);
 }
 
-.mode-tag {
-  display: inline-block;
-  padding: 6rpx 20rpx;
-  background: rgba(255,255,255,0.25);
-  color: #fff;
-  border-radius: 20rpx;
-  font-size: 22rpx;
+.vip-badge {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #8B4513;
+  font-size: 18rpx;
+  font-weight: 900;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.1);
 }
 
-.edit-btn {
-  width: 72rpx;
-  height: 72rpx;
-  display: flex;
+.mode-tag-glass {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 10rpx;
+  padding: 8rpx 24rpx;
   background: rgba(255,255,255,0.2);
-  border-radius: 36rpx;
-  font-size: 36rpx;
-}
-
-// 统计行
-.stats-row {
-  display: flex;
-  align-items: center;
-  background: $she-white;
-  margin: -60rpx 32rpx 24rpx;
-  border-radius: 24rpx;
-  padding: 32rpx 16rpx;
-  box-shadow: $she-shadow-md;
-  position: relative;
-  z-index: 1;
-}
-
-.stat-item {
-  flex: 1;
-  text-align: center;
-}
-
-.stat-num {
-  font-size: 40rpx;
-  font-weight: 700;
-  color: $she-primary;
-}
-
-.stat-label {
-  font-size: 22rpx;
-  color: $she-muted;
-  margin-top: 4rpx;
-}
-
-.stat-divider {
-  width: 1rpx;
-  height: 60rpx;
-  background: $she-border;
-}
-
-// 功能卡片
-.section-card {
-  background: $she-white;
-  margin: 0 32rpx 24rpx;
-  border-radius: 24rpx;
-  padding: 28rpx;
-  box-shadow: $she-shadow-md;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20rpx;
-}
-
-.section-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $she-title;
-}
-
-.section-more {
+  backdrop-filter: blur(10px);
+  color: #fff;
+  border-radius: 30rpx;
   font-size: 24rpx;
-  color: $she-muted;
+  font-weight: 500;
+  border: 1rpx solid rgba(255,255,255,0.1);
+
+  .dot {
+    width: 12rpx;
+    height: 12rpx;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 10rpx #fff;
+  }
 }
 
-.achievement-scroll {
-  width: 100%;
+.action-circle-btn {
+  width: 80rpx;
+  height: 80rpx;
+  @include flex-center;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  font-size: 40rpx;
+  transition: all 0.2s ease;
+  &:active { transform: rotate(45deg) scale(0.9); }
+}
+
+// --------------------------------------------
+// 统计卡片增强
+// --------------------------------------------
+.stats-card {
+  display: flex;
+  background: $she-white;
+  margin: -60rpx 40rpx 40rpx;
+  border-radius: 40rpx;
+  padding: 40rpx 20rpx;
+  box-shadow: $she-shadow-lg;
+  position: relative;
+  z-index: 20;
+
+  .stat-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 20%;
+      height: 60%;
+      width: 2rpx;
+      background: $she-border;
+    }
+
+    .stat-num {
+      font-size: 44rpx;
+      font-weight: 800;
+      color: $she-title;
+      margin-bottom: 4rpx;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    .stat-label {
+      font-size: 22rpx;
+      color: $she-muted;
+      font-weight: 500;
+    }
+  }
+}
+
+// --------------------------------------------
+// 成就板块增强
+// --------------------------------------------
+.section-container {
+  background: $she-white;
+  margin: 0 40rpx 40rpx;
+  border-radius: 40rpx;
+  padding: 32rpx;
+  box-shadow: $she-shadow-sm;
+
+  .section-header {
+    @include flex-between;
+    margin-bottom: 30rpx;
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12rpx;
+    }
+
+    .header-icon { font-size: 36rpx; }
+
+    .section-title {
+      font-size: 32rpx;
+      font-weight: 700;
+      color: $she-title;
+    }
+
+    .section-more {
+      font-size: 24rpx;
+      color: $she-muted;
+    }
+  }
 }
 
 .achievement-list {
   display: flex;
-  gap: 24rpx;
-  padding-bottom: 8rpx;
+  gap: 30rpx;
+  padding-bottom: 10rpx;
 }
 
 .achievement-badge {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
-  min-width: 120rpx;
-  padding: 20rpx 16rpx;
-  background: $she-bg;
-  border-radius: 16rpx;
+  gap: 16rpx;
+  min-width: 140rpx;
+
+  .badge-bg {
+    width: 110rpx;
+    height: 110rpx;
+    @include flex-center;
+    background: linear-gradient(135deg, #FFF5F7 0%, #FFE4E8 100%);
+    border-radius: 36rpx;
+    box-shadow: 0 8rpx 20rpx rgba($she-primary, 0.08);
+    font-size: 56rpx;
+  }
+
+  .badge-name {
+    font-size: 22rpx;
+    color: $she-text;
+    font-weight: 600;
+    text-align: center;
+  }
 
   &.locked {
-    opacity: 0.4;
-    filter: grayscale(1);
+    filter: grayscale(0.8);
+    opacity: 0.5;
+    .badge-bg { background: #F5F5F5; box-shadow: none; }
   }
 }
 
-.badge-icon {
-  font-size: 48rpx;
-}
-
-.badge-name {
-  font-size: 20rpx;
-  color: $she-sub;
-  text-align: center;
-}
-
-.achievement-empty {
-  flex: 1;
+.achievement-more-card {
+  min-width: 110rpx;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20rpx 0;
+  gap: 10rpx;
+  .more-icon { font-size: 40rpx; color: $she-muted; }
+  .more-text { font-size: 22rpx; color: $she-muted; }
 }
 
-.empty-text {
-  font-size: 24rpx;
-  color: $she-muted;
+// --------------------------------------------
+// 网格菜单
+// --------------------------------------------
+.grid-menu-container {
+  margin: 0 40rpx 40rpx;
 }
 
-// 菜单卡片
-.menu-card {
-  background: $she-white;
-  margin: 0 32rpx 24rpx;
-  border-radius: 24rpx;
-  overflow: hidden;
-  box-shadow: $she-shadow-md;
+.grid-menu {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20rpx;
 }
 
-.menu-item {
+.grid-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: 32rpx;
-  border-bottom: 1rpx solid $she-border;
+  gap: 12rpx;
+  padding: 24rpx 10rpx;
+  background: $she-white;
+  border-radius: 32rpx;
+  box-shadow: $she-shadow-sm;
   transition: all 0.2s ease;
 
-  &:active {
-    background: rgba($she-primary, 0.04);
+  &:active { transform: scale(0.95); background: #fafafa; }
+
+  .item-icon-box {
+    width: 80rpx;
+    height: 80rpx;
+    @include flex-center;
+    border-radius: 24rpx;
+    font-size: 40rpx;
+    
+    &.blue { background: rgba(33, 150, 243, 0.1); }
+    &.purple { background: rgba(156, 39, 176, 0.1); }
+    &.green { background: rgba(76, 175, 80, 0.1); }
+    &.orange { background: rgba(255, 152, 0, 0.1); }
   }
 
-  &:last-child {
-    border-bottom: none;
+  .item-label {
+    font-size: 24rpx;
+    color: $she-text;
+    font-weight: 600;
   }
 }
 
-.menu-icon {
-  font-size: 40rpx;
-  margin-right: 20rpx;
-}
-
-.menu-label {
-  flex: 1;
-  font-size: 30rpx;
-  color: $she-text;
-}
-
-.menu-arrow {
-  font-size: 28rpx;
-  color: $she-border;
-}
-
-// 退出按钮
-.logout-btn {
+// --------------------------------------------
+// 列表菜单
+// --------------------------------------------
+.list-menu {
   background: $she-white;
-  margin: 8rpx 32rpx;
+  margin: 0 40rpx 40rpx;
   border-radius: 40rpx;
-  text-align: center;
-  padding: 28rpx;
-  font-size: 32rpx;
-  color: $she-muted;
+  overflow: hidden;
   box-shadow: $she-shadow-sm;
 
-  &:active {
-    background: rgba($she-danger, 0.04);
-    color: $she-danger;
+  .menu-item {
+    @include flex-between;
+    padding: 36rpx 40rpx;
+    border-bottom: 1rpx solid #F5F5F5;
+
+    &:active { background: #fafafa; }
+    &:last-child { border-bottom: none; }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 24rpx;
+    }
+
+    .menu-icon { font-size: 36rpx; }
+    .menu-label { font-size: 30rpx; color: $she-text; font-weight: 500; }
+    .menu-arrow { color: #DDD; font-family: monospace; font-size: 32rpx; }
+
+    .menu-right {
+      display: flex;
+      align-items: center;
+      gap: 10rpx;
+    }
+
+    .unread-dot {
+      width: 14rpx;
+      height: 14rpx;
+      background: $she-danger;
+      border-radius: 50%;
+      box-shadow: 0 0 10rpx rgba($she-danger, 0.4);
+    }
   }
 }
+
+// --------------------------------------------
+// 底部按钮
+// --------------------------------------------
+.logout-section {
+  padding: 0 40rpx 60rpx;
+}
+
+.logout-btn-alt {
+  width: 100%;
+  height: 100rpx;
+  background: #FFF;
+  color: #999;
+  border-radius: 50rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: 1rpx solid #EEE;
+  @include flex-center;
+  &:active { background: #FDECEC; color: $she-danger; border-color: #F8D7DA; }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.2; }
+  100% { transform: scale(1); opacity: 0.5; }
+}
+
+.animate-fade-in { animation: fadeIn 0.8s ease forwards; }
+.animate-slide-up { animation: slideUp 0.6s ease forwards; opacity: 0; }
 </style>

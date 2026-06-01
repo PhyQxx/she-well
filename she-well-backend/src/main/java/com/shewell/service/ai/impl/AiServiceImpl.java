@@ -3,7 +3,6 @@ package com.shewell.service.ai.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shewell.entity.*;
-import com.shewell.service.SystemConfigService;
 import com.shewell.service.ai.AiService;
 import com.shewell.service.*;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +25,7 @@ public class AiServiceImpl implements AiService {
     private final PeriodRecordService periodRecordService;
     private final PeriodPredictionService periodPredictionService;
     private final CheckinRecordService checkinRecordService;
-    private final SystemConfigService systemConfigService;
+    private final AiModelService aiModelService;
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
 
@@ -36,19 +35,7 @@ public class AiServiceImpl implements AiService {
             .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
             .build();
 
-    private static final String DISCLAIMER = "\n\n⚠️ **免责声明**：以上内容仅供参考，不能替代专业医生的诊断和治疗。如有不适，请及时就医。";
-
-    private static final Map<String, String> PROVIDER_NAMES = Map.of(
-            "deepseek", "DeepSeek",
-            "glm", "智谱 GLM",
-            "minimax", "MiniMax"
-    );
-
-    private static final Map<String, String> DEFAULT_URLS = Map.of(
-            "deepseek", "https://api.deepseek.com/chat/completions",
-            "glm", "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-            "minimax", "https://api.minimax.chat/v1/text/chatcompletion_v2"
-    );
+    private static final String DISCLAIMER = "\n\n⚠️ **免责声明**：以上内容仅供参考，不能替代专业医生的诊断 and 治疗。如有不适，请及时就医。";
 
     @Override
     public String consult(Long userId, String question, String context) {
@@ -88,33 +75,39 @@ public class AiServiceImpl implements AiService {
     }
 
     @Override
-    public List<AiModel> getAvailableModels() {
-        List<AiModel> models = new ArrayList<>();
-        for (String provider : List.of("deepseek", "glm", "minimax")) {
-            String url = getConfigValue("ai." + provider + ".url", DEFAULT_URLS.get(provider));
-            String name = PROVIDER_NAMES.getOrDefault(provider, provider);
-            models.add(new AiModel(provider, name, url));
+    public List<AiService.AiModel> getAvailableModels() {
+        List<AiService.AiModel> models = new ArrayList<>();
+        List<com.shewell.entity.AiModel> dbModels = aiModelService.listActiveModels();
+        for (com.shewell.entity.AiModel dbm : dbModels) {
+            models.add(new AiService.AiModel(dbm.getProvider(), dbm.getName(), dbm.getApiUrl()));
         }
         return models;
     }
 
     private String callAi(String prompt) {
-        String provider = getConfigValue("ai.default_provider", "deepseek");
-        String apiKey = systemConfigService.getConfig("ai." + provider + ".api_key");
-
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new RuntimeException("AI 服务未配置 API Key，请在系统设置中配置 " + provider + " 的 API Key");
+        com.shewell.entity.AiModel defaultModel = aiModelService.getDefaultModel();
+        if (defaultModel == null) {
+            List<com.shewell.entity.AiModel> actives = aiModelService.listActiveModels();
+            if (actives.isEmpty()) {
+                throw new RuntimeException("系统未配置任何可用的 AI 模型，请联系管理员在后台配置。");
+            }
+            defaultModel = actives.get(0);
         }
 
-        String url = getConfigValue("ai." + provider + ".url", DEFAULT_URLS.get(provider));
-        String model = getConfigValue("ai." + provider + ".model", "deepseek-chat");
-        double temperature = Double.parseDouble(getConfigValue("ai." + provider + ".temperature", "0.7"));
-        int maxTokens = Integer.parseInt(getConfigValue("ai." + provider + ".max_tokens", "2000"));
+        String apiKey = defaultModel.getApiKey();
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new RuntimeException("AI 模型 [" + defaultModel.getName() + "] 未配置 API Key");
+        }
+
+        String url = defaultModel.getApiUrl();
+        String model = defaultModel.getModelName();
+        double temperature = defaultModel.getTemperature() != null ? defaultModel.getTemperature().doubleValue() : 0.7;
+        int maxTokens = defaultModel.getMaxTokens() != null ? defaultModel.getMaxTokens() : 2000;
 
         try {
             return doCallAi(url, apiKey, model, prompt, temperature, maxTokens);
         } catch (Exception e) {
-            log.error("调用 AI API 失败 [provider={}]: {}", provider, e.getMessage(), e);
+            log.error("调用 AI API 失败 [model={}]: {}", model, e.getMessage(), e);
             throw new RuntimeException("AI 服务调用失败：" + e.getMessage());
         }
     }
@@ -139,19 +132,13 @@ public class AiServiceImpl implements AiService {
                 .build();
 
         try (Response response = HTTP_CLIENT.newCall(request).execute()) {
+            String respBody = response.body() != null ? response.body().string() : "";
             if (!response.isSuccessful()) {
-                String errBody = response.body() != null ? response.body().string() : "";
-                throw new IOException("AI API 返回错误 " + response.code() + ": " + errBody);
+                throw new IOException("AI API 返回错误 " + response.code() + ": " + respBody);
             }
-            String respBody = response.body().string();
             JsonNode node = objectMapper.readTree(respBody);
             return node.path("choices").path(0).path("message").path("content").asText();
         }
-    }
-
-    private String getConfigValue(String key, String defaultValue) {
-        String value = systemConfigService.getConfig(key);
-        return (value != null && !value.isBlank()) ? value : defaultValue;
     }
 
     private String buildAdvicePrompt(Long userId) {
