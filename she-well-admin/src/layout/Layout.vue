@@ -93,7 +93,7 @@
         <div class="header-right">
           <el-dropdown trigger="click" @command="handleCommand">
             <div class="admin-user">
-              <span class="user-avatar">👤</span>
+              <el-avatar :size="32" class="admin-avatar-img">{{ adminName.charAt(0).toUpperCase() }}</el-avatar>
               <span class="user-name">{{ adminName }}</span>
             </div>
             <template #dropdown>
@@ -119,12 +119,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const isCollapsed = ref(false)
-const adminName = ref('管理员')
+const adminName = ref(localStorage.getItem('sw_admin_nickname') || '管理员')
+
+onMounted(() => {
+  const storedName = localStorage.getItem('sw_admin_nickname')
+  if (storedName) adminName.value = storedName
+})
 
 function handleCommand(command) {
   if (command === 'logout') logout()

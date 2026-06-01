@@ -8,7 +8,7 @@
             <el-icon><Plus /></el-icon> 开启新对话
           </el-button>
         </div>
-        
+
         <div class="sidebar-menu">
           <div class="menu-group">
             <div class="menu-title">智能助手</div>
@@ -29,9 +29,9 @@
           <div class="menu-group history-group">
             <div class="menu-title">最近对话</div>
             <div v-if="history.length === 0" class="history-empty">暂无对话记录</div>
-            <div 
-              v-for="h in history" 
-              :key="h.id" 
+            <div
+              v-for="h in history"
+              :key="h.id"
               class="history-item"
               @click="loadHistoryItem(h)"
             >
@@ -69,11 +69,11 @@
             <div class="welcome-logo">🌸</div>
             <h2>你好，{{ nickname }}</h2>
             <p>我是你的 SheWell AI 健康助手。你可以问我关于经期、备孕或日常健康的任何问题。</p>
-            
+
             <div class="quick-cards">
-              <div 
-                v-for="q in quickQuestions" 
-                :key="q" 
+              <div
+                v-for="q in quickQuestions"
+                :key="q"
                 class="quick-card"
                 @click="sendQuick(q)"
               >
@@ -84,9 +84,9 @@
           </div>
 
           <!-- 消息内容 -->
-          <div 
-            v-for="(msg, index) in messages" 
-            :key="index" 
+          <div
+            v-for="(msg, index) in messages"
+            :key="index"
             class="message-wrapper"
             :class="msg.role"
           >
@@ -120,7 +120,7 @@
             <span>AI 生成内容仅供参考，不构成医疗建议。</span>
             <el-button link @click="showDisclaimer = false">不再提示</el-button>
           </div>
-          
+
           <div class="input-container">
             <el-input
               v-model="input"
@@ -131,10 +131,10 @@
               @keydown.enter.prevent="handleEnter"
               class="custom-input"
             />
-            <el-button 
-              type="primary" 
-              circle 
-              :icon="Promotion" 
+            <el-button
+              type="primary"
+              circle
+              :icon="Promotion"
               class="send-btn"
               :disabled="!input.trim() || isTyping"
               @click="send"
@@ -167,6 +167,7 @@ import { consult, getAiHistory, getAiModels, getHealthAdvice, getCycleAnalysis }
 import { useAuthStore } from '@/stores/auth'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
+import { marked } from 'marked'
 
 const auth = useAuthStore()
 const nickname = computed(() => auth.nickname || '小仙女')
@@ -193,8 +194,11 @@ const quickQuestions = [
 
 function formatContent(content: string) {
   if (!content) return ''
-  // 简单的换行符替换，防止 XSS 的简单处理
-  return content.replace(/\n/g, '<br/>')
+  try {
+    return marked.parse(content)
+  } catch (e) {
+    return content.replace(/\n/g, '<br/>')
+  }
 }
 
 async function loadData() {
@@ -233,8 +237,8 @@ async function send() {
   isTyping.value = true
   try {
     const res = await consult({ question: text, context: '' })
-    messages.value.push({ 
-      role: 'assistant', 
+    messages.value.push({
+      role: 'assistant',
       content: res.data?.answer || '抱歉，我现在有点忙，请稍后再试。',
       time: dayjs().format('HH:mm')
     })
@@ -356,10 +360,10 @@ onMounted(loadData)
     cursor: pointer;
     transition: all 0.2s;
     margin-bottom: 4px;
-    
+
     &:hover { background: $she-bg; }
     &.active { background: $she-primary-bg; color: $she-primary; font-weight: 600; }
-    
+
     .menu-icon { font-size: 18px; }
     .menu-text { font-size: 14px; }
   }
@@ -376,26 +380,26 @@ onMounted(loadData)
     white-space: nowrap;
     overflow: hidden;
     margin-bottom: 2px;
-    
+
     &:hover { background: #f5f5f5; color: $she-primary; }
-    
+
     .history-text { overflow: hidden; text-overflow: ellipsis; }
   }
-  
+
   .history-empty { font-size: 12px; color: $she-muted; text-align: center; padding: 20px 0; }
 }
 
 .sidebar-footer {
   padding: $she-space-4;
   border-top: 1px solid $she-border;
-  
+
   .model-status {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 11px;
     color: $she-muted;
-    
+
     .status-dot { width: 6px; height: 6px; background: $she-success; border-radius: 50%; box-shadow: 0 0 6px $she-success; }
   }
 }
@@ -414,7 +418,7 @@ onMounted(loadData)
   padding: $she-space-4 $she-space-8;
   border-bottom: 1px solid $she-border;
   @include flex-between;
-  
+
   .header-info {
     h3 { font-size: 18px; font-weight: 800; color: $she-title; margin: 0; }
     .status { font-size: 12px; color: $she-success; }
@@ -423,6 +427,8 @@ onMounted(loadData)
 
 .message-list {
   flex: 1;
+  display: flex;
+  justify-content: center;
   overflow-y: auto;
   padding: $she-space-8;
   @include custom-scrollbar;
@@ -430,9 +436,8 @@ onMounted(loadData)
 
 .welcome-screen {
   max-width: 600px;
-  margin: 100px auto 0;
   text-align: center;
-  
+
   .welcome-logo { font-size: 80px; margin-bottom: 24px; animation: bounce 2s infinite; }
   h2 { font-size: 28px; font-weight: 800; color: $she-title; margin-bottom: 16px; }
   p { font-size: 16px; color: $she-muted; margin-bottom: 48px; line-height: 1.6; }
@@ -455,7 +460,7 @@ onMounted(loadData)
   display: flex;
   align-items: center;
   gap: 12px;
-  
+
   &:hover { border-color: $she-primary; transform: translateY(-3px); box-shadow: $she-shadow-sm; }
   .card-icon { font-size: 24px; }
   .card-text { font-size: 14px; font-weight: 600; color: $she-text; }
@@ -466,15 +471,15 @@ onMounted(loadData)
   gap: 16px;
   margin-bottom: 32px;
   max-width: 85%;
-  
+
   &.user {
     flex-direction: row-reverse;
     margin-left: auto;
-    
+
     .message-bubble { background: $she-primary; color: #fff; border-radius: 20px 4px 20px 20px; }
     .message-meta { text-align: right; }
   }
-  
+
   &.assistant {
     .message-bubble { background: #f2f3f7; color: $she-text; border-radius: 4px 20px 20px 20px; }
   }
@@ -494,9 +499,23 @@ onMounted(loadData)
   padding: 14px 20px;
   line-height: 1.7;
   font-size: 15px;
-  
-  .text-content { word-break: break-word; }
+
+  .text-content {
+    word-break: break-word;
+
+    :deep(p) { margin-bottom: 8px; &:last-child { margin-bottom: 0; } }
+    :deep(ul), :deep(ol) { padding-left: 20px; margin-bottom: 8px; }
+    :deep(li) { margin-bottom: 4px; }
+    :deep(h1), :deep(h2), :deep(h3) { font-size: 1.1em; font-weight: bold; margin: 12px 0 8px; }
+    :deep(code) { background: rgba(0,0,0,0.05); padding: 2px 4px; border-radius: 4px; font-family: monospace; }
+    :deep(pre) { background: #f6f8fa; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0;
+      code { background: none; padding: 0; }
+    }
+    :deep(blockquote) { border-left: 4px solid $she-border; padding-left: 12px; color: $she-muted; margin: 8px 0; }
+  }
 }
+
+.message-wrapper.user .text-content :deep(code) { background: rgba(255,255,255,0.2); }
 
 .message-meta { font-size: 11px; color: $she-muted; padding: 0 4px; }
 
@@ -533,7 +552,7 @@ onMounted(loadData)
   border-radius: $she-radius-2xl;
   border: 1px solid transparent;
   transition: all 0.2s;
-  
+
   &:focus-within { background: #fff; border-color: $she-primary; box-shadow: 0 0 0 4px rgba($she-primary, 0.05); }
 }
 

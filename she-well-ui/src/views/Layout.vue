@@ -7,26 +7,40 @@
         <span class="logo-text" v-show="!isCollapsed">SheWell</span>
       </div>
 
-      <!-- 模式切换器 - 移出下拉菜单，直接展示 -->
-      <div class="sidebar-mode-switcher" :class="{ 'is-collapsed': isCollapsed }">
-        <div class="mode-label" v-if="!isCollapsed">当前模式</div>
-        <div class="mode-options">
-          <el-tooltip
-            v-for="m in modeOptions"
-            :key="m.value"
-            :content="m.label"
-            placement="right"
-            :disabled="!isCollapsed"
-          >
-            <div
-              class="mode-opt-item"
-              :class="[m.value, { active: app.mode === m.value }]"
-              @click="app.setMode(m.value)"
+      <!-- 模式切换器 - 默认显示当前模式，点击可展开编辑 -->
+      <div
+        class="sidebar-mode-switcher"
+        :class="{ 'is-collapsed': isCollapsed, 'is-editing': isEditingMode }"
+      >
+        <div class="mode-label" v-if="!isCollapsed">
+          <span>当前模式</span>
+          <el-button
+            v-if="!isCollapsed"
+            link
+            :icon="isEditingMode ? Check : Edit"
+            class="edit-btn"
+            @click.stop="isEditingMode = !isEditingMode"
+          />
+        </div>
+        <div class="mode-options" @click="!isCollapsed && (isEditingMode = !isEditingMode)">
+          <template v-for="m in modeOptions" :key="m.value">
+            <el-tooltip
+              v-if="isEditingMode || app.mode === m.value"
+              :content="m.label"
+              placement="right"
+              :disabled="!isCollapsed"
             >
-              <span class="opt-icon">{{ m.icon }}</span>
-              <span class="opt-text" v-if="!isCollapsed">{{ m.label }}</span>
-            </div>
-          </el-tooltip>
+              <div
+                class="mode-opt-item"
+                :class="[m.value, { active: app.mode === m.value }]"
+                @click.stop="changeMode(m.value)"
+              >
+                <span class="opt-icon">{{ m.icon }}</span>
+                <span class="opt-text" v-if="!isCollapsed">{{ m.label }}</span>
+                <el-icon v-if="!isCollapsed && isEditingMode && app.mode === m.value" class="active-check"><Select /></el-icon>
+              </div>
+            </el-tooltip>
+          </template>
         </div>
       </div>
 
@@ -52,11 +66,18 @@
           <el-icon><Expand v-if="isCollapsed" /><Fold v-else /></el-icon>
           <span v-if="!isCollapsed">收起侧边栏</span>
         </div>
-        
+
         <div class="sidebar-user">
           <el-dropdown trigger="click" class="user-dropdown">
             <div class="user-trigger">
-              <el-avatar :size="32" :src="auth.avatar" :icon="UserFilled" />
+              <el-avatar
+                :size="32"
+                :src="auth.avatar"
+                class="user-avatar-img"
+                :style="{ background: avatarColor }"
+              >
+                {{ auth.nickname?.charAt(0)?.toUpperCase() || 'U' }}
+              </el-avatar>
               <div class="user-info" v-if="!isCollapsed">
                 <div class="user-name">{{ auth.nickname || '用户' }}</div>
                 <div class="user-status">在线</div>
@@ -122,7 +143,8 @@ import { useAppStore } from '@/stores/app'
 import {
   House, Calendar, Sugar, ChatDotRound, Reading,
   DataLine, TrendCharts, Bell, Setting, Search,
-  UserFilled, SwitchButton, Expand, Fold, Cpu
+  UserFilled, SwitchButton, Expand, Fold, Cpu,
+  Edit, Check, Select
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -131,12 +153,18 @@ const auth = useAuthStore()
 const app = useAppStore()
 
 const isCollapsed = ref(false)
+const isEditingMode = ref(false)
 
 onMounted(() => {
   if (auth.isLoggedIn) {
     auth.fetchProfile()
   }
 })
+
+function changeMode(mode: string) {
+  app.setMode(mode)
+  isEditingMode.value = false
+}
 
 const modeOptions = [
   { value: 'period', label: '经期管理', icon: '🩸' },
@@ -174,6 +202,16 @@ const pageTitleMap: Record<string, string> = {
 }
 
 const pageTitle = computed(() => pageTitleMap[route.path] || 'SheWell')
+
+const avatarColor = computed(() => {
+  const name = auth.nickname || 'User'
+  const colors = ['#E91E63', '#9C27B0', '#2196F3', '#4CAF50', '#FF9800']
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  return colors[Math.abs(hash) % colors.length]
+})
 
 function logout() {
   auth.logout()
@@ -230,7 +268,7 @@ function logout() {
 // 模式切换器
 .sidebar-mode-switcher {
   padding: 0 $she-space-4 $she-space-4;
-  
+
   &.is-collapsed {
     padding: 0 $she-space-2 $she-space-4;
   }
@@ -242,6 +280,16 @@ function logout() {
     padding-left: $she-space-2;
     font-weight: 600;
     text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .edit-btn {
+      height: auto;
+      padding: 0;
+      color: $she-muted;
+      &:hover { color: $she-primary; }
+    }
   }
 
   .mode-options {
@@ -251,6 +299,7 @@ function logout() {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    transition: all $she-transition-normal;
   }
 
   .mode-opt-item {
@@ -262,9 +311,15 @@ function logout() {
     cursor: pointer;
     transition: all $she-transition-fast;
     color: $she-sub;
+    position: relative;
 
     .opt-icon { font-size: 18px; }
     .opt-text { font-size: $she-font-size-sm; font-weight: 500; white-space: nowrap; }
+    .active-check {
+      margin-left: auto;
+      font-size: 14px;
+      color: $she-primary;
+    }
 
     &:hover {
       background: rgba($she-primary, 0.05);
@@ -283,6 +338,11 @@ function logout() {
     &.pregnant.active { color: $she-pregnant; }
     &.nursing.active { color: $she-nursing; }
   }
+
+  &.is-editing .mode-options {
+    background: rgba($she-primary, 0.03);
+    border: 1px dashed rgba($she-primary, 0.2);
+  }
 }
 
 .sidebar-menu {
@@ -292,8 +352,22 @@ function logout() {
   border-right: none;
   @include custom-scrollbar;
 
+  .is-collapsed & {
+    padding: 0;
+  }
+
+  :deep(.el-menu-tooltip__trigger) {
+    justify-content: center;
+  }
   :deep(.el-menu) {
     border-right: none;
+
+    &.el-menu--collapse {
+      width: 100% !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
   }
 
   .el-menu-item {
@@ -302,9 +376,24 @@ function logout() {
     margin-bottom: $she-space-1;
     border-radius: $she-radius-lg;
     color: $she-sub;
+    display: flex;
+    align-items: center;
 
     .el-icon {
       font-size: 18px;
+      margin-right: $she-space-3;
+      transition: margin 0.3s;
+    }
+
+    .is-collapsed & {
+      justify-content: center;
+      padding: 0 !important;
+      margin: $she-space-1 auto;
+      width: 48px;
+
+      .el-icon {
+        margin: 0;
+      }
     }
 
     &:hover {
@@ -344,7 +433,7 @@ function logout() {
 
 .sidebar-user {
   padding: $she-space-2;
-  
+
   .user-dropdown {
     width: 100%;
   }
@@ -381,7 +470,7 @@ function logout() {
     display: flex;
     align-items: center;
     gap: 4px;
-    
+
     &::before {
       content: '';
       width: 6px;

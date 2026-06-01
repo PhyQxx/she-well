@@ -130,6 +130,7 @@ async function handleLogin() {
     })
     if (res.data && res.data.token) {
       localStorage.setItem('sw_admin_token', res.data.token)
+      localStorage.setItem('sw_admin_nickname', res.data.nickname || '管理员')
       if (rememberMe.value) {
         localStorage.setItem('sw_admin_remember', '1')
       }

@@ -100,6 +100,15 @@ public class AiServiceImpl implements AiService {
         }
 
         String url = defaultModel.getApiUrl();
+        // 自动补全 OpenAI 兼容接口的路径
+        if (url != null && !url.isBlank() && !url.contains("/chat/completions")) {
+            if (url.endsWith("/")) {
+                url += "chat/completions";
+            } else {
+                url += "/chat/completions";
+            }
+        }
+
         String model = defaultModel.getModelName();
         double temperature = defaultModel.getTemperature() != null ? defaultModel.getTemperature().doubleValue() : 0.7;
         int maxTokens = defaultModel.getMaxTokens() != null ? defaultModel.getMaxTokens() : 2000;
@@ -107,7 +116,7 @@ public class AiServiceImpl implements AiService {
         try {
             return doCallAi(url, apiKey, model, prompt, temperature, maxTokens);
         } catch (Exception e) {
-            log.error("调用 AI API 失败 [model={}]: {}", model, e.getMessage(), e);
+            log.error("调用 AI API 失败 [url={}, model={}]: {}", url, model, e.getMessage(), e);
             throw new RuntimeException("AI 服务调用失败：" + e.getMessage());
         }
     }
