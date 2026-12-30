@@ -4,7 +4,7 @@
     <view class="page-header">
       <view class="header-bg"></view>
       <view class="header-content">
-        <text class="header-icon">🤰</text>
+        <SheIcon class="header-icon" name="pregnancy" :size="42" tone="white"/>
         <view class="header-text">
           <text class="header-title">怀孕日记</text>
           <text class="header-sub">{{ pregWeek }}周 {{ pregDay }}天</text>
@@ -47,12 +47,12 @@
     <!-- 产检记录 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">🏥 产检记录</text>
+        <text class="section-title">产检记录</text>
         <text class="add-btn" @click="showCheckupDialog = true">+ 添加</text>
       </view>
 
       <view v-if="checkupHistory.length === 0" class="empty-state">
-        <text class="empty-icon">📋</text>
+        <SheIcon class="empty-icon" name="checkin" :size="42"/>
         <text class="empty-text">暂无产检记录</text>
       </view>
 
@@ -75,12 +75,12 @@
     <!-- 孕期日记 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">📝 孕期日记</text>
-        <text class="add-btn" @click="showDiaryDialog = true">✏️ 写日记</text>
+        <text class="section-title">孕期日记</text>
+        <text class="add-btn" @click="showDiaryDialog = true">写日记</text>
       </view>
 
       <view v-if="diaries.length === 0" class="empty-state">
-        <text class="empty-icon">📖</text>
+        <SheIcon class="empty-icon" name="book" :size="42"/>
         <text class="empty-text">开始记录你的孕期故事吧~</text>
       </view>
 
@@ -97,7 +97,7 @@
     <!-- 宝宝发育 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">👶 宝宝发育</text>
+        <text class="section-title">宝宝发育</text>
       </view>
 
       <view class="baby-stats">
@@ -108,7 +108,7 @@
           <text class="stat-label">身长</text>
         </view>
         <view class="baby-stat">
-          <text class="stat-icon">⚖️</text>
+          <SheIcon class="stat-icon" name="chart" :size="42"/>
           <text class="stat-val">{{ babyWeight || '--' }}</text>
           <text class="stat-unit">g</text>
           <text class="stat-label">体重</text>
@@ -119,8 +119,8 @@
       <view class="baby-placeholder" v-else>点击按钮获取本周宝宝发育信息</view>
 
       <view class="ai-fetch-btn" @click="getBabyAdvice" :class="{ loading: aiLoading }">
-        <text v-if="aiLoading">🤖 加载中...</text>
-        <text v-else>🤖 获取本周宝宝发育指导</text>
+        <text v-if="aiLoading">加载中...</text>
+        <text v-else>获取本周宝宝发育指导</text>
       </view>
     </view>
 

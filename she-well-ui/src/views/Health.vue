@@ -2,7 +2,7 @@
   <div class="health-page">
     <div class="page-header animate-fade-in">
       <div class="header-left">
-        <h1 class="page-title">📊 健康洞察中心</h1>
+        <h1 class="page-title"><SheIcon name="chart" :size="18"/> 健康洞察中心</h1>
         <p class="page-subtitle">基于您的历史数据生成的全方位健康趋势分析</p>
       </div>
       <div class="header-right">
@@ -35,7 +35,7 @@
         <div class="card chart-card animate-slide-up" style="animation-delay: 0.1s">
           <div class="card-header">
             <div class="header-info">
-              <span class="card-title">📈 综合健康趋势</span>
+              <span class="card-title"><SheIcon name="chart" :size="18"/> 综合健康趋势</span>
               <span class="card-subtitle">体温与体重的协同波动分析</span>
             </div>
             <el-radio-group v-model="chartDays" size="small" @change="loadAllCharts">
@@ -57,7 +57,7 @@
           <el-col :span="12">
             <div class="card mini-chart-card animate-slide-up" style="animation-delay: 0.2s">
               <div class="card-header">
-                <span class="card-title">⚖️ 体重管理</span>
+                <span class="card-title"><SheIcon name="chart" :size="18"/> 体重管理</span>
                 <el-button link type="primary" @click="showAddWeight = true">记录</el-button>
               </div>
               <div ref="weightMiniChartRef" style="height: 180px" />
@@ -66,7 +66,7 @@
           <el-col :span="12">
             <div class="card mini-chart-card animate-slide-up" style="animation-delay: 0.2s">
               <div class="card-header">
-                <span class="card-title">🌡️ 体温追踪</span>
+                <span class="card-title"><SheIcon name="thermometer" :size="18"/> 体温追踪</span>
                 <el-button link type="primary">导出</el-button>
               </div>
               <div ref="bbtMiniChartRef" style="height: 180px" />
@@ -80,13 +80,13 @@
         <!-- 宝宝档案 -->
         <div class="card baby-card animate-slide-up" style="animation-delay: 0.3s">
           <div class="card-header">
-            <span class="card-title">👶 成长档案</span>
+            <span class="card-title"><SheIcon name="baby" :size="18"/> 成长档案</span>
             <el-button type="primary" link @click="showAddBaby = true">添加宝宝</el-button>
           </div>
           <div class="baby-stack">
             <div v-for="baby in babies" :key="baby.id" class="baby-profile">
               <div class="profile-top">
-                <div class="avatar-box">👶</div>
+                <div class="avatar-box"><SheIcon name="baby" :size="31"/></div>
                 <div class="name-info">
                   <h4>{{ baby.name }}</h4>
                   <p>{{ baby.gender === 1 ? '男宝' : '女宝' }} · {{ calculateAge(baby.birthDate) }}</p>
@@ -112,7 +112,7 @@
         <!-- 产检时间线 -->
         <div class="card checkup-card animate-slide-up" style="animation-delay: 0.4s">
           <div class="card-header">
-            <span class="card-title">🏥 产检日程</span>
+            <span class="card-title"><SheIcon name="expert" :size="18"/> 产检日程</span>
             <el-button type="primary" link @click="showAddCheckup = true">记录产检</el-button>
           </div>
           <div class="checkup-timeline">
@@ -151,7 +151,7 @@
       <div class="report-container">
         <div class="report-paper">
           <div class="report-header">
-            <div class="logo">🌸 SheWell</div>
+            <div class="logo"><SheIcon name="brand" :size="18"/> SheWell</div>
             <div class="title-area">
               <h1>个人健康数据分析报告</h1>
               <p>生成日期：{{ today }} · 报告编号：SW-{{ Math.random().toString(36).substr(2, 9).toUpperCase() }}</p>
@@ -401,7 +401,7 @@ onMounted(loadData)
 // --------------------------------------------
 // 报告弹窗
 // --------------------------------------------
-.report-preview-dialog { :deep(.el-dialog__header) { border: none; } :deep(.el-dialog__body) { background: #f5f5f5; height: 100%; overflow-y: auto; padding: 40px; } }
+.report-preview-dialog { :deep(.el-dialog__header) { border: none; } :deep(.el-dialog__body) { background: #FAF4F0; height: 100%; overflow-y: auto; padding: 40px; } }
 .report-container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .report-paper { background: #fff; padding: 80px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); .report-header { @include flex-between; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 40px; .logo { font-size: 24px; font-weight: 900; color: $she-primary; } .title-area { text-align: right; h1 { font-size: 24px; margin: 0; } p { font-size: 12px; color: #999; margin: 4px 0 0; } } } .report-section { margin-bottom: 40px; .section-title { font-size: 18px; border-left: 4px solid $she-primary; padding-left: 12px; margin-bottom: 20px; } .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; .grid-cell { background: #f8f9fb; padding: 20px; border-radius: 8px; label { display: block; font-size: 12px; color: #999; margin-bottom: 8px; } span { font-size: 20px; font-weight: 700; } } } .report-chart-placeholder { height: 200px; background: #fafafa; border: 1px dashed #eee; @include flex-center; color: #ccc; } .advice-content { line-height: 2; color: #555; } } .report-footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; font-size: 12px; color: #999; } }
 .report-actions { @include flex-center; }

@@ -2,7 +2,7 @@
   <div class="ai-model-page">
     <div class="page-header">
       <div class="header-left">
-        <h2 class="page-title">🤖 AI 模型管理</h2>
+        <h2 class="page-title"><SheIcon name="ai" :size="18"/> AI 模型管理</h2>
         <p class="page-subtitle">配置并管理多家 AI 供应商，支持动态切换默认模型</p>
       </div>
       <el-button type="primary" icon="Plus" @click="handleAdd">添加模型</el-button>
@@ -226,7 +226,7 @@ onMounted(loadModels)
   @include flex-between;
   margin-bottom: $admin-space-6;
   
-  .page-title { font-size: 24px; font-weight: 800; color: #1a1a2e; margin: 0; }
+  .page-title { font-size: 24px; font-weight: 800; color: #382C32; margin: 0; }
   .page-subtitle { font-size: 14px; color: #999; margin: 4px 0 0; }
 }
 

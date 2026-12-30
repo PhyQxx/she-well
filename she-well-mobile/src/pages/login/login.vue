@@ -7,7 +7,7 @@
         <view class="deco-circle circle-3"></view>
       </view>
       <view class="header-content">
-        <text class="app-logo">🌸</text>
+        <SheIcon class="app-logo" name="brand" :size="85" tone="white"/>
         <text class="app-name">SheWell</text>
         <text class="app-slogan">女性健康助手</text>
       </view>
@@ -44,7 +44,7 @@
     </view>
     <view class="features-row">
       <view class="feature-item" v-for="f in features" :key="f.icon">
-        <text class="feature-icon">{{ f.icon }}</text>
+        <SheIcon :name="f.icon" :size="40"/>
         <text class="feature-text">{{ f.text }}</text>
       </view>
     </view>
@@ -61,9 +61,9 @@ const countdown = ref(0)
 const loading = ref(false)
 
 const features = [
-  { icon: '📅', text: '智能预测' },
-  { icon: '🔒', text: '隐私保护' },
-  { icon: '🤖', text: 'AI助手' },
+  { icon: 'calendar', text: '周期记录' },
+  { icon: 'lock', text: '隐私保护' },
+  { icon: 'ai', text: 'AI助手' },
 ]
 
 async function handleSendCode() {
@@ -97,14 +97,16 @@ async function doLogin() {
   loading.value = true
   try {
     const res = await auth.login(phone.value, code.value)
-    if (res && res.data) {
-      uni.setStorageSync('sw_token', res.data.token)
+    if (res?.token) {
+      uni.setStorageSync('sw_token', res.token)
       uni.setStorageSync('sw_user', JSON.stringify({
-        userId: res.data.userId,
-        nickname: res.data.nickname,
+        userId: res.userId,
+        nickname: res.nickname,
         phone: phone.value
       }))
       uni.switchTab({ url: '/pages/index/index' })
+    } else {
+      uni.showToast({ title: '登录未返回有效凭证', icon: 'none' })
     }
   } catch (e) {
     uni.showToast({ title: '登录失败，请检查验证码', icon: 'none' })

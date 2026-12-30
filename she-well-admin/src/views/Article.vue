@@ -1,7 +1,7 @@
 <template>
   <el-card shadow="hover">
     <template #header>
-      <span style="font-weight:600">📖 文章管理</span>
+      <span style="font-weight:600"><SheIcon name="book" :size="18"/> 文章管理</span>
       <el-button type="primary" size="small" style="float:right" @click="openDialog()">+ 新建文章</el-button>
     </template>
 

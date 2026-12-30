@@ -1,7 +1,7 @@
 <template>
   <div class="community-page">
     <div class="page-header">
-      <h1 class="page-title">💬 社区管理</h1>
+      <h1 class="page-title"><SheIcon name="community" :size="18"/> 社区管理</h1>
       <p class="page-subtitle">管理用户帖子和互动内容</p>
     </div>
 
@@ -95,8 +95,8 @@
           <p>{{ currentPost.content }}</p>
         </div>
         <div class="detail-stats">
-          <span>❤️ 点赞 {{ currentPost.likeCount }}</span>
-          <span>💬 评论 {{ currentPost.commentCount }}</span>
+          <span><SheIcon name="heart" :size="18"/> 点赞 {{ currentPost.likeCount }}</span>
+          <span><SheIcon name="community" :size="18"/> 评论 {{ currentPost.commentCount }}</span>
         </div>
         <div class="detail-status">
           <el-tag

@@ -4,7 +4,7 @@
     <view class="page-header">
       <view class="header-bg"></view>
       <view class="header-content">
-        <text class="header-icon">🌸</text>
+        <SheIcon class="header-icon" name="brand" :size="42" tone="white"/>
         <view class="header-text">
           <text class="header-title">周期日历</text>
           <text class="header-sub">{{ currentMonth }}</text>
@@ -87,12 +87,12 @@
     <!-- 记录列表 -->
     <view class="records-card">
       <view class="section-header">
-        <text class="section-title">📝 经期记录</text>
+        <text class="section-title">经期记录</text>
         <text class="section-count">共 {{ records.length }} 条</text>
       </view>
 
       <view v-if="records.length === 0" class="empty-state">
-        <text class="empty-icon">📅</text>
+        <SheIcon class="empty-icon" name="calendar" :size="42"/>
         <text class="empty-text">暂无经期记录，点击日期开始记录~</text>
       </view>
 
@@ -107,8 +107,8 @@
             </view>
           </view>
           <view class="record-right">
-            <view class="flow-badge" :class="'flow-' + (r.flowLevel || 3)">
-              {{ ['', '轻', '中', '重'][r.flowLevel || 3] || '中' }}
+            <view class="flow-badge" :class="'flow-' + (r.flowLevel || 0)">
+              {{ ['', '极少', '少', '中', '多'][r.flowLevel] || '—' }}
             </view>
           </view>
         </view>
@@ -212,9 +212,9 @@ async function loadData() {
 
   try {
     const res = await period.list()
-    if (res.data) {
-      records.value = res.data
-      for (const r of res.data) {
+    if (Array.isArray(res)) {
+      records.value = res
+      for (const r of res) {
         if (r.startDate) {
           const endDate = r.endDate || (r.duration ? new Date(new Date(r.startDate).getTime() + (r.duration - 1) * 86400000).toISOString().slice(0, 10) : r.startDate)
           for (const d of dateRange(r.startDate, endDate)) {
@@ -227,8 +227,8 @@ async function loadData() {
 
   try {
     const predRes = await period.prediction()
-    if (predRes.data) {
-      const pred = predRes.data
+    if (predRes) {
+      const pred = predRes
       avgCycle.value = pred.cycleLength || 0
       avgDuration.value = pred.periodLength || 0
       if (pred.predictedNextDate) {
@@ -595,9 +595,9 @@ onMounted(() => loadData())
   font-size: 24rpx;
   font-weight: 500;
 
-  &.flow-1 { background: #E8F5E9; color: #4CAF50; }
-  &.flow-2 { background: #FFF3E0; color: #FF9800; }
-  &.flow-3, &.flow-4 { background: #FCE4EC; color: $she-primary; }
+  &.flow-1 { background: #E3EEE5; color: #47785D; }
+  &.flow-2 { background: #F4E9DD; color: #A97648; }
+  &.flow-3, &.flow-4 { background: #F6E2E5; color: $she-primary; }
 }
 
 .bottom-placeholder {

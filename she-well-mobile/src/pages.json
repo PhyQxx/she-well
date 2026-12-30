@@ -18,13 +18,13 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "SheWell",
-    "navigationBarBackgroundColor": "#FFFFFF",
-    "backgroundColor": "#F5F5F5"
+    "navigationBarBackgroundColor": "#FFFDFB",
+    "backgroundColor": "#FAF4F0"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#E91E63",
-    "backgroundColor": "#FFFFFF",
+    "color": "#75686D",
+    "selectedColor": "#A64D65",
+    "backgroundColor": "#FFFDFB",
     "borderStyle": "white",
     "list": [
       { "pagePath": "pages/index/index", "text": "首页", "iconPath": "static/tab-home.png", "selectedIconPath": "static/tab-home-active.png" },

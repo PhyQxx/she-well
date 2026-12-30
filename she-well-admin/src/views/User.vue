@@ -1,7 +1,7 @@
 <template>
   <el-card shadow="hover">
     <template #header>
-      <span style="font-weight:600">👥 用户管理</span>
+      <span style="font-weight:600"><SheIcon name="users" :size="18"/> 用户管理</span>
     </template>
     <el-form :inline="true" style="margin-bottom:12px">
       <el-form-item label="关键词"><el-input v-model="filters.keyword" placeholder="昵称/手机号" clearable style="width:160px" /></el-form-item>

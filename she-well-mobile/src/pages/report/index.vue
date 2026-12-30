@@ -4,7 +4,7 @@
     <view class="page-header">
       <view class="header-bg"></view>
       <view class="header-content">
-        <text class="header-icon">📊</text>
+        <SheIcon class="header-icon" name="chart" :size="42" tone="white"/>
         <view class="header-text">
           <text class="header-title">健康报告</text>
           <text class="header-sub">全方位了解您的健康状况</text>
@@ -37,7 +37,7 @@
     <!-- 评分明细 -->
     <view class="score-details">
       <view class="score-item" @click="showDetail('period')">
-        <view class="score-icon">🌸</view>
+        <view class="score-icon"><SheIcon name="brand" :size="65"/></view>
         <view class="score-info">
           <view class="score-name">月经评分</view>
           <view class="score-bar">
@@ -47,7 +47,7 @@
         <view class="score-num">{{ latestReport?.periodScore || '--' }}</view>
       </view>
       <view class="score-item" @click="showDetail('sleep')">
-        <view class="score-icon">😴</view>
+        <view class="score-icon"><SheIcon name="moon" :size="65"/></view>
         <view class="score-info">
           <view class="score-name">睡眠评分</view>
           <view class="score-bar">
@@ -71,7 +71,7 @@
     <!-- 生成报告选项 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">📋 生成健康报告</text>
+        <text class="section-title">生成健康报告</text>
       </view>
       <view class="gen-types">
         <view v-for="t in reportTypes" :key="t.value" class="gen-item" :class="{ active: genType === t.value }" @click="genType = t.value">
@@ -80,7 +80,7 @@
         </view>
       </view>
       <view class="gen-btn" @click="generateReport">
-        <text>📊 生成报告</text>
+        <text>生成报告</text>
       </view>
     </view>
 
@@ -91,7 +91,7 @@
       </view>
       <view v-if="loading" class="loading-state"><text>加载中...</text></view>
       <view v-else-if="!reports.length" class="she-empty">
-        <text class="empty-icon">📊</text>
+        <SheIcon class="empty-icon" name="chart" :size="42"/>
         <text class="empty-text">暂无健康报告</text>
         <text class="empty-sub">点击上方「生成报告」创建您的专属健康报告</text>
       </view>
@@ -134,20 +134,20 @@
         <view class="sheet-body" v-if="currentReport">
           <view class="detail-meta">
             <text>📅 {{ formatDate(currentReport.createTime || currentReport.generatedAt) }}</text>
-            <text v-if="currentReport.overallScore">📈 综合评分：{{ currentReport.overallScore }}分</text>
+            <text v-if="currentReport.overallScore">综合评分：{{ currentReport.overallScore }}分</text>
           </view>
           <view class="detail-section" v-if="currentReport.symptomSummary">
-            <view class="detail-label">📝 症状总结</view>
+            <view class="detail-label">症状总结</view>
             <view class="detail-text">{{ currentReport.symptomSummary }}</view>
           </view>
           <view class="detail-section" v-if="currentReport.periodScore">
-            <view class="detail-label">🌸 月经分析</view>
+            <view class="detail-label">月经分析</view>
             <view class="detail-text">
               规律评分：{{ currentReport.periodScore }}分{{ currentReport.avgCycleLength ? ` | 平均周期：${currentReport.avgCycleLength}天` : '' }}{{ currentReport.avgPeriodLength ? ` | 平均经期：${currentReport.avgPeriodLength}天` : '' }}
             </view>
           </view>
           <view class="detail-section" v-if="currentReport.sleepScore">
-            <view class="detail-label">😴 睡眠分析</view>
+            <view class="detail-label">睡眠分析</view>
             <view class="detail-text">睡眠评分：{{ currentReport.sleepScore }}分{{ currentReport.sleepDuration ? ` | 平均时长：${currentReport.sleepDuration}小时` : '' }}</view>
           </view>
           <view class="detail-section" v-if="currentReport.moodScore">
@@ -155,7 +155,7 @@
             <view class="detail-text">情绪评分：{{ currentReport.moodScore }}分</view>
           </view>
           <view class="detail-section" v-if="currentReport.advice">
-            <view class="detail-label">💡 健康建议</view>
+            <view class="detail-label">健康建议</view>
             <view class="detail-text">{{ currentReport.advice }}</view>
           </view>
         </view>

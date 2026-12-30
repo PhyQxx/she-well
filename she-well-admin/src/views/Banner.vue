@@ -1,7 +1,7 @@
 <template>
   <el-card shadow="hover">
     <template #header>
-      <span style="font-weight:600">🎯 Banner管理</span>
+      <span style="font-weight:600"><SheIcon name="trying" :size="18"/> Banner管理</span>
       <el-button type="primary" size="small" style="float:right" @click="openDialog()">+ 添加Banner</el-button>
     </template>
     <el-table :data="list" stripe v-loading="loading">

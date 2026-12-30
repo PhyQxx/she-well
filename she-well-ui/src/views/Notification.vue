@@ -1,7 +1,7 @@
 <template>
   <div class="notification-page">
     <div class="page-header">
-      <h2>🔔 消息通知</h2>
+      <h2><SheIcon name="bell" :size="18"/> 消息通知</h2>
       <el-button text size="small" @click="markAllRead" :disabled="unreadCount === 0">
         全部标为已读
       </el-button>
@@ -166,15 +166,15 @@ onMounted(loadData)
 .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px }
 .page-header h2 { margin: 0; font-size: 24px }
 .stat-card { border-radius: 12px; padding: 20px; color: white; text-align: center }
-.stat-card.pink { background: linear-gradient(135deg, #E91E63, #F48FB1) }
-.stat-card.purple { background: linear-gradient(135deg, #9C27B0, #CE93D8) }
+.stat-card.pink { background: linear-gradient(135deg, #A64D65, #C78696) }
+.stat-card.purple { background: linear-gradient(135deg, #896B9B, #B99AC8) }
 .stat-card.blue { background: linear-gradient(135deg, #2196F3, #90CAF9) }
 .stat-num { font-size: 36px; font-weight: bold }
 .stat-label { font-size: 14px; opacity: 0.9 }
 .notify-list { display: flex; flex-direction: column; }
-.notify-item { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid #f5f5f5; cursor: pointer; transition: background 0.2s }
+.notify-item { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid #FAF4F0; cursor: pointer; transition: background 0.2s }
 .notify-item:last-child { border-bottom: none }
-.notify-item:hover { background: #faf8fb }
+.notify-item:hover { background: #FAF4F0 }
 .notify-item.unread { background: #fff5f7 }
 .notify-icon { font-size: 28px; flex-shrink: 0; width: 40px; text-align: center }
 .notify-content { flex: 1; min-width: 0 }

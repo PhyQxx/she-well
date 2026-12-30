@@ -1,7 +1,7 @@
 <template>
   <div class="reminder-page">
     <div class="page-header">
-      <h2>⏰ 健康提醒</h2>
+      <h2><SheIcon name="clock" :size="18"/> 健康提醒</h2>
     </div>
 
     <!-- 统计 -->
@@ -65,7 +65,7 @@
 
     <!-- 快速添加 -->
     <el-card class="quick-card" shadow="hover">
-      <template #header><span>💡 快速添加</span></template>
+      <template #header><span><SheIcon name="discover" :size="18"/> 快速添加</span></template>
       <div class="quick-list">
         <div v-for="q in quickTypes" :key="q.type" class="quick-item" @click="quickAdd(q)">
           <div class="quick-icon">{{ q.icon }}</div>
@@ -189,14 +189,14 @@ onMounted(loadData)
 .page-header h2 { font-size: 24px; font-weight: 600; color: var(--el-text-color-primary) }
 .stats-row { margin-bottom: 20px }
 .stat-card { text-align: center; padding: 8px 0 }
-.stat-num { font-size: 32px; font-weight: bold; color: #FF9800 }
+.stat-num { font-size: 32px; font-weight: bold; color: #A97648 }
 .stat-label { font-size: 13px; color: var(--el-text-color-secondary); margin-top: 4px }
 .stat-card.water .stat-num { color: #2196F3 }
-.stat-card.exercise .stat-num { color: #4CAF50 }
+.stat-card.exercise .stat-num { color: #47785D }
 .card-header { display: flex; justify-content: space-between; align-items: center }
 .quick-list { display: flex; gap: 16px }
 .quick-item { flex: 1; background: var(--el-fill-color-light); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: all 0.2s }
-.quick-item:hover { border-color: #FF9800; background: var(--el-color-warning-light-9) }
+.quick-item:hover { border-color: #A97648; background: var(--el-color-warning-light-9) }
 .quick-icon { font-size: 32px }
 .quick-name { font-size: 14px; color: var(--el-text-color-secondary); margin-top: 6px }
 </style>

@@ -13,15 +13,15 @@
           <div class="menu-group">
             <div class="menu-title">智能助手</div>
             <div class="menu-item active">
-              <span class="menu-icon">🤖</span>
+              <span class="menu-icon"><SheIcon name="ai" :size="23"/></span>
               <span class="menu-text">健康咨询</span>
             </div>
             <div class="menu-item" @click="handleTool('advice')">
-              <span class="menu-icon">💡</span>
+              <span class="menu-icon"><SheIcon name="discover" :size="23"/></span>
               <span class="menu-text">每日建议</span>
             </div>
             <div class="menu-item" @click="handleTool('cycle')">
-              <span class="menu-icon">📊</span>
+              <span class="menu-icon"><SheIcon name="chart" :size="23"/></span>
               <span class="menu-text">周期分析</span>
             </div>
           </div>
@@ -66,7 +66,7 @@
         <div class="message-list" ref="messageListRef">
           <!-- 初始欢迎 -->
           <div v-if="messages.length === 0" class="welcome-screen animate-fade-in">
-            <div class="welcome-logo">🌸</div>
+            <div class="welcome-logo"><SheIcon name="brand" :size="31"/></div>
             <h2>你好，{{ nickname }}</h2>
             <p>我是你的 SheWell AI 健康助手。你可以问我关于经期、备孕或日常健康的任何问题。</p>
 
@@ -77,7 +77,7 @@
                 class="quick-card"
                 @click="sendQuick(q)"
               >
-                <div class="card-icon">❓</div>
+                <div class="card-icon"><SheIcon name="question" :size="31"/></div>
                 <div class="card-text">{{ q }}</div>
               </div>
             </div>
@@ -103,7 +103,7 @@
 
           <!-- 正在输入 -->
           <div v-if="isTyping" class="message-wrapper assistant">
-            <div class="message-avatar">🤖</div>
+            <div class="message-avatar"><SheIcon name="ai" :size="31"/></div>
             <div class="message-content">
               <div class="message-bubble typing-bubble">
                 <div class="typing-dots">
@@ -381,7 +381,7 @@ onMounted(loadData)
     overflow: hidden;
     margin-bottom: 2px;
 
-    &:hover { background: #f5f5f5; color: $she-primary; }
+    &:hover { background: #FAF4F0; color: $she-primary; }
 
     .history-text { overflow: hidden; text-overflow: ellipsis; }
   }

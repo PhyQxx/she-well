@@ -1,7 +1,7 @@
 <template>
   <div class="activity-page">
     <div class="page-header">
-      <h1 class="page-title">🎁 活动管理</h1>
+      <h1 class="page-title"><SheIcon name="gift" :size="18"/> 活动管理</h1>
       <p class="page-subtitle">创建和管理用户参与活动</p>
     </div>
 

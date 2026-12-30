@@ -1,598 +1,80 @@
 <template>
-  <view class="index-page" :class="'theme-' + currentMode">
-    <!-- 顶部状态栏占位 -->
-    <view class="status-bar"></view>
-
-    <!-- 顶部欢迎区 -->
-    <view class="header-welcome animate-fade-in">
-      <view class="welcome-text">
-        <text class="greeting">Hi, {{ nickname || '小仙女' }} ✨</text>
-        <text class="sub-greeting">愿你每天都如花般灿烂</text>
-      </view>
-      <view class="header-action" @click="goToAI">
-        <text class="ai-btn-icon">🤖</text>
-      </view>
+  <view class="warm-mobile">
+    <view class="brand-header"><view class="brandmark"><SheIcon name="brand" :size="48" tone="white"/></view><view class="brand-text"><text class="brand-name">SheWell</text><text class="brand-sub">她好 · HEALTH</text></view><view class="brand-actions"><SheIcon name="shield" :size="38"/><view @click="goToAI"><SheIcon name="ai" :size="42"/></view></view></view>
+    <view class="greeting"><text>今天，也照顾好自己</text><text class="sub">{{ todayLabel }}{{nickname?' · '+nickname:''}}</text></view>
+    <view class="mode-tabs"><view v-for="m in modes" :key="m.key" class="mode-pill" :class="{on:currentMode===m.key}" @click="switchMode(m.key)"><SheIcon :name="m.icon" :size="29" :tone="currentMode===m.key?'white':'brand'"/><text>{{m.label}}</text></view></view>
+    <view v-if="loading" class="loading-label">正在加载健康记录…</view>
+    <view v-if="error" class="notice" @click="loadData">部分数据暂不可用 · 点击重试</view>
+    <view v-if="currentMode==='period'||currentMode==='trying'" class="hero">
+      <view class="hero-info"><text class="hero-label">{{currentMode==='period'?'当前周期 · 经期管理':'当前周期 · 备孕模式'}}</text><view class="hero-number"><text>{{cycleDay===null?'—':cycleDay}}</text><text class="number-unit" v-if="cycleDay!==null">天</text></view><text class="hero-sub">{{cycleDay===null?'尚无经期记录':'周期第 '+cycleDay+' 天'}}</text><text class="hero-sub">{{nextDate?'下次经期：预计 '+nextDate:'暂无下次经期预测'}}</text><button class="primary" @click="recordPeriodStart"><SheIcon name="plus" :size="30" tone="white"/>记录经期</button></view>
+      <view class="cycle-ring" :style="ringStyle"><view class="ring-inner"><text>{{currentMode==='trying'?'预计排卵日':'距下次经期'}}</text><text class="ring-number">{{currentMode==='trying'?(ovulationDate||'—'):(daysUntilNext===null?'—':daysUntilNext)}}</text><text>{{currentMode==='trying'?'仅供参考':daysUntilNext===null?'暂无预测':'预计天数'}}</text></view></view>
     </view>
-
-    <!-- 横幅轮播 -->
-    <view class="header-section">
-      <swiper class="banner" indicator-dots autoplay circular interval="4000" indicator-active-color="#E91E63">
-        <swiper-item v-for="b in banners" :key="b.id">
-          <image :src="b.imageUrl || '/static/banner1.png'" mode="aspectFill" class="banner-img" />
-          <view class="banner-mask"></view>
-        </swiper-item>
-        <swiper-item v-if="banners.length === 0">
-          <view class="banner-placeholder">
-            <text class="placeholder-text">探索您的健康之旅 🌸</text>
-          </view>
-        </swiper-item>
-      </swiper>
-    </view>
-
-    <!-- 模式切换 -->
-    <view class="mode-container">
-      <scroll-view scroll-x class="mode-scroll" show-scrollbar="false">
-        <view class="mode-tabs">
-          <view
-            v-for="m in modes"
-            :key="m.key"
-            class="mode-tab"
-            :class="{ active: currentMode === m.key }"
-            @click="switchMode(m.key)"
-          >
-            <text class="mode-icon">{{ getModeIcon(m.key) }}</text>
-            <text class="mode-label">{{ m.label }}</text>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- 模式核心卡片内容 -->
-    <view class="mode-content-wrapper">
-      <!-- 经期模式 -->
-      <view v-if="currentMode === 'period'" class="mode-content animate-slide-up">
-        <view class="main-card period-card shadow-lg">
-          <view class="card-glow"></view>
-          <view class="card-content">
-            <view class="card-info">
-              <text class="info-label">{{ isPeriod ? '经期进行中' : '距下次经期' }}</text>
-              <view class="info-value">
-                <text class="num">{{ isPeriod ? periodDay : daysUntilNext }}</text>
-                <text class="unit">天</text>
-              </view>
-              <text class="info-sub" v-if="nextPeriodDate">预计 {{ nextPeriodDate }} 来经</text>
-            </view>
-            <view class="card-action" @click="recordPeriodStart">
-              <text class="action-text">快速记录</text>
-              <text class="action-icon">✏️</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="action-grid">
-          <view class="action-card" @click="toCheckin">
-            <view class="action-icon-bg pink"><text class="action-icon">📋</text></view>
-            <view class="action-info">
-              <text class="action-label">每日打卡</text>
-              <text class="action-desc">记录健康点滴</text>
-            </view>
-          </view>
-          <view class="action-card" @click="goToAI">
-            <view class="action-icon-bg blue"><text class="action-icon">🤖</text></view>
-            <view class="action-info">
-              <text class="action-label">AI 助手</text>
-              <text class="action-desc">你的专业专家</text>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 备孕模式 -->
-      <view v-if="currentMode === 'trying'" class="mode-content animate-slide-up">
-        <view class="main-card trying-card shadow-lg">
-          <view class="card-glow"></view>
-          <view class="card-content">
-            <view class="card-info">
-              <text class="info-label">排卵日预测</text>
-              <view class="info-value">
-                <text class="date-text">{{ ovulationDate || '待测' }}</text>
-              </view>
-              <text class="info-sub highlight" v-if="daysToOvulation > 0">
-                距排卵日还有 {{ daysToOvulation }} 天
-              </text>
-              <text class="info-sub highlight danger" v-else-if="ovulationDate">
-                今天是排卵日，加油哦！🚀
-              </text>
-            </view>
-            <view class="card-action" @click="recordBbt">
-              <text class="action-text">记录体温</text>
-              <text class="action-icon">🌡️</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="quick-tools shadow-sm">
-          <view class="tool-item" @click="recordStrip">
-            <view class="tool-icon purple">🧪</view>
-            <text>排卵试纸</text>
-          </view>
-          <view class="tool-item" @click="recordIntercourse">
-            <view class="tool-icon orange">💕</view>
-            <text>同房记录</text>
-          </view>
-          <view class="tool-item" @click="toCheckin">
-            <view class="tool-icon pink">📝</view>
-            <text>更多记录</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 怀孕模式 -->
-      <view v-if="currentMode === 'pregnancy'" class="mode-content animate-slide-up">
-        <view class="main-card pregnant-card shadow-lg">
-          <view class="card-content">
-            <view class="card-info">
-              <text class="info-label">怀孕进度</text>
-              <view class="info-value">
-                <text class="num">{{ pregWeek }}</text>
-                <text class="unit">周</text>
-                <text class="num" v-if="pregDay > 0">{{ pregDay }}</text>
-                <text class="unit" v-if="pregDay > 0">天</text>
-              </view>
-              <text class="info-sub" v-if="edd">预产期：{{ edd }}</text>
-            </view>
-            <view class="card-action" @click="toCheckup">
-              <text class="action-text">产检报告</text>
-              <text class="action-icon">📊</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="checkup-card she-card shadow-sm">
-          <view class="checkup-header flex-between">
-            <text class="checkup-title">📅 下次产检</text>
-            <text class="checkup-btn" @click="toCheckup">查看全部 ></text>
-          </view>
-          <view class="checkup-info" v-if="nextCheckup">
-            <text class="checkup-date">{{ nextCheckup.date }}</text>
-            <text class="checkup-item">{{ nextCheckup.item }}</text>
-          </view>
-          <view class="checkup-info empty" v-else>
-            <text>暂无产检安排，记得定期检查哦</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 妈妈模式 -->
-      <view v-if="currentMode === 'nursing'" class="mode-content animate-slide-up">
-        <view class="baby-scroll" v-if="babies.length">
-          <scroll-view scroll-x show-scrollbar="false" class="baby-scroll-view">
-            <view class="baby-list">
-              <view class="baby-card shadow-md" v-for="baby in babies" :key="baby.id">
-                <view class="baby-avatar">👶</view>
-                <view class="baby-info">
-                  <text class="baby-name">{{ baby.name }}</text>
-                  <text class="baby-age">{{ babyAge(baby.birthDate) }}</text>
-                </view>
-              </view>
-              <view class="add-baby-card shadow-md" @click="toAddBaby">
-                <text class="add-icon">+</text>
-                <text class="add-text">添加宝宝</text>
-              </view>
-            </view>
-          </scroll-view>
-        </view>
-        
-        <view class="recovery-card she-card shadow-sm">
-          <view class="recovery-header">
-            <text class="recovery-title">🌸 产后恢复建议</text>
-          </view>
-          <view class="recovery-list">
-            <view class="recovery-item" @click="handleRecovery('kegel')">
-              <text class="recovery-icon">🧘</text>
-              <view class="recovery-info">
-                <text class="recovery-label">凯格尔运动</text>
-                <text class="recovery-sub">帮助盆底肌恢复</text>
-              </view>
-              <text class="recovery-status">去完成</text>
-            </view>
-            <view class="recovery-item" @click="handleRecovery('diet')">
-              <text class="recovery-icon">🍲</text>
-              <view class="recovery-info">
-                <text class="recovery-label">产后膳食</text>
-                <text class="recovery-sub">科学饮食指南</text>
-              </view>
-              <text class="recovery-status">查看</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部建议卡片 -->
-    <view class="tips-section animate-slide-up" style="animation-delay: 0.2s">
-      <view class="tips-card she-card">
-        <view class="tips-header flex-between">
-          <text class="tips-title">💡 今日小贴士</text>
-          <text class="tips-more" @click="router.push('/pages/qa/list')">更多</text>
-        </view>
-        <view class="tips-content">{{ todayTip }}</view>
-      </view>
-    </view>
-
-    <view class="tabbar-placeholder" />
+    <view v-else-if="currentMode==='pregnancy'" class="hero"><view class="hero-info"><text class="hero-label">当前模式 · 孕期</text><view class="hero-number"><text>{{pregWeek===null?'—':pregWeek}}</text><text class="number-unit" v-if="pregWeek!==null">周 {{pregDay}}天</text></view><text class="hero-sub">{{edd?'预产期：'+edd:'尚无孕期记录'}}</text><button class="primary" @click="toPregnancy"><SheIcon name="journal" :size="30" tone="white"/>怀孕日记</button></view><SheIcon name="pregnancy" :size="150"/></view>
+    <view v-else class="hero"><view class="hero-info"><text class="hero-label">当前模式 · 妈妈</text><view class="hero-number"><text>{{babies.length}}</text><text class="number-unit">个宝宝档案</text></view><text class="hero-sub">记录宝宝成长点滴</text><button class="primary" @click="toAddBaby"><SheIcon name="baby" :size="30" tone="white"/>宝宝成长</button></view><SheIcon name="baby" :size="150"/></view>
+    <view v-if="currentMode==='nursing'&&babies.length" class="panel"><text class="panel-title">宝宝档案</text><view v-for="b in babies" :key="b.id" class="record-row"><view class="tile"><SheIcon name="baby" :size="34"/></view><view class="row-text"><text>{{b.name}}</text><text class="row-sub">{{babyAge(b.birthDate)}}</text></view><SheIcon name="chevron" :size="28"/></view></view>
+    <view class="panel"><view class="panel-head"><text class="panel-title"><SheIcon name="plus" :size="31"/>健康记录</text></view><view class="quick-grid"><view v-for="q in quickActions" :key="q.label" class="quick" @click="q.action"><view class="tile"><SheIcon :name="q.icon" :size="43"/></view><text>{{q.label}}</text></view></view></view>
+    <view class="panel"><view class="panel-head"><text class="panel-title"><SheIcon name="checkin" :size="31"/>今日打卡</text><text class="link" @click="toCheckin">查看全部 ›</text></view><text class="panel-note">{{habitsLoaded&&checkinsLoaded?'已完成 '+completedCount+' / '+habits.length+' 项 · 自定义习惯':'今日记录暂不可用'}}</text><view v-if="habitsLoaded&&habits.length" class="progress"><view :style="{width:Math.round(completedCount/habits.length*100)+'%'}"/></view><view v-for="h in habits.slice(0,3)" :key="h.id" class="record-row" @click="toCheckin"><view class="tile"><SheIcon :name="habitIcon(h.icon)" :size="34"/></view><view class="row-text"><text>{{h.name}}</text><text class="row-sub">{{done(h.id)?'今日已记录':'自定义习惯'}}</text></view><view class="status-dot" :class="{done:done(h.id)}"><SheIcon v-if="done(h.id)" name="check" :size="26" tone="white"/></view></view><text v-if="!habits.length" class="empty-note">{{habitsLoaded?'暂无自定义习惯，可进入健康打卡记录日常。':'暂无可用习惯记录。'}}</text></view>
+    <view v-if="banners.length" class="panel banner-panel"><view class="panel-head"><text class="panel-title"><SheIcon name="discover" :size="30"/>发现</text></view><swiper class="banner" indicator-dots circular :autoplay="false"><swiper-item v-for="b in banners" :key="b.id"><image v-if="b.imageUrl" :src="b.imageUrl" mode="aspectFill" class="banner-image"/><text v-else>{{b.title||'健康内容'}}</text></swiper-item></swiper></view>
+    <view class="panel"><view class="panel-head"><text class="panel-title"><SheIcon name="question" :size="31"/>姐妹问答</text><text class="link" @click="goQa">查看问答 ›</text></view><text class="panel-note">健康信息仅供参考，不替代专业诊疗。</text></view>
+    <view class="privacy"><SheIcon name="lock" :size="25"/> 周期为预测信息，不用于避孕判断或诊断。</view>
   </view>
 </template>
-
 <script setup>
-import { ref, onMounted } from 'vue'
-import { period, user, discovery, pregnancy, baby } from '@/api/index.js'
-
-const nickname = ref('')
-const currentMode = ref('period')
-const banners = ref([])
-const periodDay = ref(0)
-const isPeriod = ref(false)
-const daysUntilNext = ref(0)
-const nextPeriodDate = ref('')
-const ovulationDate = ref('')
-const daysToOvulation = ref(0)
-const pregWeek = ref(0)
-const pregDay = ref(0)
-const edd = ref('')
-const nextCheckup = ref(null)
-const babies = ref([])
-const todayTip = ref('保持规律的睡眠和饮食，是对身体最好的照顾。')
-
-const modes = [
-  { key: 'period', label: '经期' },
-  { key: 'trying', label: '备孕' },
-  { key: 'pregnancy', label: '怀孕' },
-  { key: 'nursing', label: '妈妈' },
-]
-
-function getModeIcon(key) {
-  const map = { period: '📅', trying: '🤰', pregnancy: '🤱', nursing: '🍼' }
-  return map[key] || '✨'
+import {ref,computed} from 'vue'
+import {onShow} from '@dcloudio/uni-app'
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
+import {period,user,discovery,pregnancy,baby,checkin,habit} from '@/api/index.js'
+const modes=[{key:'period',label:'经期',icon:'period'},{key:'trying',label:'备孕',icon:'trying'},{key:'pregnancy',label:'孕期',icon:'pregnancy'},{key:'nursing',label:'妈妈',icon:'baby'}]
+const today=dayjs().startOf('day'),todayLabel=today.locale('zh-cn').format('MM 月 DD 日 · dddd')
+const nickname=ref(''),currentMode=ref('period'),banners=ref([]),records=ref([]),pred=ref(null),babies=ref([]),pregRecord=ref(null)
+const loading=ref(false),error=ref(false),habits=ref([]),checkins=ref([]),habitsLoaded=ref(false),checkinsLoaded=ref(false)
+let requestGeneration=0;let switching=false
+const cycleDay=computed(()=>{const date=records.value[0]?.startDate;if(!date||!dayjs(date).isValid())return null;const d=today.diff(dayjs(date).startOf('day'),'day')+1;return d>0?d:null})
+const nextDate=computed(()=>pred.value?.predictedNextDate&&dayjs(pred.value.predictedNextDate).isValid()?dayjs(pred.value.predictedNextDate).format('MM 月 DD 日'):'')
+const daysUntilNext=computed(()=>{const d=pred.value?.predictedNextDate;if(!d||!dayjs(d).isValid())return null;const days=dayjs(d).startOf('day').diff(today,'day');return days>=0?days:null})
+const ovulationDate=computed(()=>pred.value?.ovulationDate&&dayjs(pred.value.ovulationDate).isValid()?dayjs(pred.value.ovulationDate).format('M/D'):'')
+const ringStyle=computed(()=>{const len=Number(pred.value?.cycleLength),d=cycleDay.value;const percent=len>0&&d!==null&&daysUntilNext.value!==null?Math.max(0,Math.min(100,d/len*100)):0;return {background:'conic-gradient(#A64D65 '+percent+'%,#FFFDFB '+percent+'% 100%)'}})
+const pregDays=computed(()=>{const d=pregRecord.value?.lmpDate;if(!d||!dayjs(d).isValid())return null;const days=today.diff(dayjs(d).startOf('day'),'day');return days>=0?days:null})
+const pregWeek=computed(()=>pregDays.value===null?null:Math.floor(pregDays.value/7)),pregDay=computed(()=>pregDays.value===null?null:pregDays.value%7)
+const edd=computed(()=>pregRecord.value?.dueDate||'')
+const done=id=>checkins.value.some(r=>String(r.habitId)===String(id))
+const completedCount=computed(()=>habits.value.filter(h=>done(h.id)).length)
+const habitNames={'💧':'water','🏃':'walk','😴':'moon','🥗':'food','📖':'book','💤':'moon','✨':'leaf','water':'water','moon':'moon','walk':'walk','food':'food','book':'book','heart':'heart','leaf':'leaf'}
+const habitIcon=ic=>habitNames[ic]||'leaf'
+const quickActions=computed(()=>currentMode.value==='trying'?
+ [{label:'体温记录',icon:'thermometer',action:()=>toCheckin('bbt')},{label:'排卵试纸',icon:'strip',action:()=>toCheckin('strip')},{label:'同房记录',icon:'heart',action:()=>toCheckin('intercourse')},{label:'AI 助手',icon:'ai',action:goToAI}]:
+ currentMode.value==='pregnancy'?
+ [{label:'怀孕日记',icon:'journal',action:toPregnancy},{label:'产检记录',icon:'calendar',action:toPregnancy},{label:'健康报告',icon:'chart',action:toCheckup},{label:'AI 助手',icon:'ai',action:goToAI}]:
+ currentMode.value==='nursing'?
+ [{label:'宝宝成长',icon:'baby',action:toAddBaby},{label:'健康打卡',icon:'checkin',action:toCheckin},{label:'健康报告',icon:'chart',action:toCheckup},{label:'AI 助手',icon:'ai',action:goToAI}]:
+ [{label:'健康打卡',icon:'checkin',action:toCheckin},{label:'体温记录',icon:'thermometer',action:()=>toCheckin('bbt')},{label:'症状记录',icon:'journal',action:()=>toCheckin('period')},{label:'AI 助手',icon:'ai',action:goToAI}])
+async function loadData(){
+ const id=++requestGeneration;loading.value=true;error.value=false
+ const results=await Promise.allSettled([user.getProfile(),discovery.banners(),period.prediction(),period.list(),habit.list(),checkin.todayStatus()])
+ if(id!==requestGeneration)return
+ const get=i=>{if(results[i].status==='fulfilled')return results[i].value;error.value=true;return null}
+ const profile=get(0);if(profile){nickname.value=profile.nickname||'';const mode=profile.currentMode==='pregnant'?'pregnancy':profile.currentMode;if(modes.some(m=>m.key===mode)){currentMode.value=mode;uni.setStorageSync('sw_mode',mode)}}
+ const bs=get(1);banners.value=Array.isArray(bs)?bs:[];pred.value=get(2);const rs=get(3);records.value=Array.isArray(rs)?rs.filter(x=>x.startDate).sort((a,b)=>String(b.startDate).localeCompare(String(a.startDate))):[]
+ const hs=get(4);habitsLoaded.value=Array.isArray(hs);habits.value=habitsLoaded.value?hs:[];const cs=get(5);checkinsLoaded.value=Array.isArray(cs);checkins.value=checkinsLoaded.value?cs:[]
+ try{
+  if(currentMode.value==='pregnancy'){const p=await pregnancy.getRecord();if(id===requestGeneration)pregRecord.value=p}
+  if(currentMode.value==='nursing'){const b=await baby.list();if(id===requestGeneration)babies.value=Array.isArray(b)?b:[]}
+ }catch{if(id===requestGeneration)error.value=true}
+ if(id===requestGeneration)loading.value=false
 }
-
-async function switchMode(mode) {
-  currentMode.value = mode
-  try { await user.switchMode(mode) } catch {}
-  loadData()
-}
-
-async function loadData() {
-  try {
-    const userRes = await user.getInfo()
-    if (userRes.data) {
-      nickname.value = userRes.data.nickname
-      currentMode.value = userRes.data.currentMode || 'period'
-    }
-  } catch {}
-
-  try {
-    const bannerRes = await discovery.banners()
-    if (bannerRes.data) banners.value = bannerRes.data
-  } catch {}
-
-  // 经期预测
-  try {
-    const predRes = await period.prediction()
-    if (predRes.data) {
-      const pred = predRes.data
-      if (pred.predictedStartDate) {
-        const start = new Date(pred.predictedStartDate)
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        start.setHours(0, 0, 0, 0)
-        const diffDays = Math.floor((today - start) / 86400000)
-        if (diffDays >= 0 && diffDays < (pred.periodLength || 5)) {
-          isPeriod.value = true
-          periodDay.value = diffDays + 1
-        } else {
-          isPeriod.value = false
-        }
-      }
-      if (pred.predictedNextDate) {
-        nextPeriodDate.value = pred.predictedNextDate
-        const next = new Date(pred.predictedNextDate)
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        next.setHours(0, 0, 0, 0)
-        const diff = Math.ceil((next - today) / 86400000)
-        daysUntilNext.value = diff > 0 ? diff : 0
-      }
-      if (pred.ovulationDate) {
-        ovulationDate.value = pred.ovulationDate
-        const ovu = new Date(pred.ovulationDate)
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        ovu.setHours(0, 0, 0, 0)
-        daysToOvulation.value = Math.ceil((ovu - today) / 86400000)
-      }
-    }
-  } catch {}
-
-  if (currentMode.value === 'pregnancy') {
-    try {
-      const pregRes = await pregnancy.getRecord()
-      if (pregRes.data) {
-        const preg = pregRes.data
-        if (preg.dueDate) edd.value = preg.dueDate
-        if (preg.lmpDate) {
-          const lmp = new Date(preg.lmpDate)
-          const now = new Date()
-          const days = Math.floor((now - lmp) / 86400000)
-          pregWeek.value = Math.floor(days / 7)
-          pregDay.value = days % 7
-        }
-      }
-    } catch {}
-  }
-
-  if (currentMode.value === 'nursing') {
-    try {
-      const babyRes = await baby.list()
-      if (babyRes.data) babies.value = babyRes.data
-    } catch {}
-  }
-}
-
-function recordPeriodStart() {
-  uni.showActionSheet({
-    itemList: ['今天开始', '昨天开始', '前天开始', '选择其他日期'],
-    success: async (res) => {
-      let date = new Date()
-      if (res.tapIndex === 1) date.setDate(date.getDate() - 1)
-      if (res.tapIndex === 2) date.setDate(date.getDate() - 2)
-      if (res.tapIndex === 3) {
-        uni.navigateTo({ url: '/pages/period/index' })
-        return
-      }
-      try {
-        await period.create({ startDate: date.toISOString().slice(0, 10) })
-        uni.showToast({ title: '记录成功', icon: 'success' })
-        loadData()
-      } catch { uni.showToast({ title: '记录失败', icon: 'none' }) }
-    }
-  })
-}
-
-function toCheckin() { uni.switchTab({ url: '/pages/checkin/index' }) }
-function recordBbt() { uni.navigateTo({ url: '/pages/checkin/index?type=bbt' }) }
-function recordStrip() { uni.navigateTo({ url: '/pages/checkin/index?type=strip' }) }
-function recordIntercourse() { uni.navigateTo({ url: '/pages/checkin/index?type=intercourse' }) }
-function goToAI() { uni.navigateTo({ url: '/pages/ai/chat' }) }
-function toCheckup() { uni.navigateTo({ url: '/pages/report/index' }) }
-function toAddBaby() { uni.navigateTo({ url: '/pages/baby/index' }) }
-function handleRecovery(type) { uni.showToast({ title: '敬请期待', icon: 'none' }) }
-
-function babyAge(birthDate) {
-  if (!birthDate) return ''
-  const birth = new Date(birthDate)
-  const now = new Date()
-  const months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth())
-  if (months < 1) return '不足1个月'
-  if (months < 12) return months + '个月'
-  return Math.floor(months / 12) + '岁' + (months % 12 > 0 ? (months % 12) + '个月' : '')
-}
-
-onMounted(() => {
-  const token = uni.getStorageSync('sw_token')
-  if (!token) { uni.reLaunch({ url: '/pages/login/login' }) }
-  else { loadData() }
-})
+async function switchMode(mode){if(switching||currentMode.value===mode)return;switching=true;try{await user.switchMode(mode);currentMode.value=mode;uni.setStorageSync('sw_mode',mode);await loadData()}catch{}finally{switching=false}}
+function recordPeriodStart(){uni.showActionSheet({itemList:['今天开始','昨天开始','前天开始','选择其他日期'],success:async res=>{if(res.tapIndex===3){uni.switchTab({url:'/pages/period/index'});return}try{await period.create({startDate:dayjs().subtract(res.tapIndex,'day').format('YYYY-MM-DD')});uni.showToast({title:'记录成功',icon:'success'});loadData()}catch{uni.showToast({title:'记录失败',icon:'none'})}}})}
+function toCheckin(type){if(typeof type==='string')uni.setStorageSync('sw_checkin_type',type);uni.switchTab({url:'/pages/checkin/index'})}
+function goToAI(){uni.navigateTo({url:'/pages/ai/chat'})}
+function toPregnancy(){uni.navigateTo({url:'/pages/pregnancy/index'})}
+function toCheckup(){uni.navigateTo({url:'/pages/report/index'})}
+function toAddBaby(){uni.navigateTo({url:'/pages/baby/index'})}
+function goQa(){uni.navigateTo({url:'/pages/qa/list'})}
+function babyAge(date){if(!date||!dayjs(date).isValid())return '';const months=today.diff(dayjs(date),'month');if(months<0)return '';return months<1?'不足1个月':months<12?months+'个月':Math.floor(months/12)+'岁'+(months%12?' '+months%12+'个月':'')}
+onShow(()=>{if(!uni.getStorageSync('sw_token')){uni.reLaunch({url:'/pages/login/login'});return}const mode=uni.getStorageSync('sw_mode');if(modes.some(m=>m.key===mode))currentMode.value=mode;loadData()})
 </script>
-
 <style lang="scss" scoped>
-@import '@/uni.scss';
-
-.index-page {
-  min-height: 100vh;
-  background-color: $she-bg;
-  padding-bottom: constant(safe-area-inset-bottom);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.status-bar { height: var(--status-bar-height); }
-
-/* --------------------------------------------
-// 顶部欢迎区
-// -------------------------------------------- */
-.header-welcome {
-  padding: 32rpx 32rpx 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  
-  .welcome-text {
-    display: flex;
-    flex-direction: column;
-    .greeting { font-size: 36rpx; font-weight: 700; color: $she-title; margin-bottom: 4rpx; }
-    .sub-greeting { font-size: 24rpx; color: $she-muted; }
-  }
-  
-  .header-action {
-    width: 80rpx;
-    height: 80rpx;
-    background: $she-white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40rpx;
-    box-shadow: $she-shadow-sm;
-  }
-}
-
-/* --------------------------------------------
-// 横幅部
-// -------------------------------------------- */
-.header-section {
-  padding: 24rpx 32rpx;
-}
-
-.banner {
-  height: 260rpx;
-  border-radius: 32rpx;
-  overflow: hidden;
-  box-shadow: $she-shadow-md;
-  
-  .banner-img { width: 100%; height: 100%; }
-  .banner-placeholder {
-    width: 100%; height: 100%;
-    background: $she-gradient-primary;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    .placeholder-text { color: #fff; font-weight: 600; font-size: 32rpx; }
-  }
-  .banner-mask {
-    position: absolute; bottom: 0; left: 0; right: 0; height: 100rpx;
-    background: linear-gradient(to top, rgba(0,0,0,0.2), transparent);
-    pointer-events: none;
-  }
-}
-
-/* --------------------------------------------
-// 模式切换
-// -------------------------------------------- */
-.mode-container { margin-bottom: 32rpx; }
-.mode-scroll { white-space: nowrap; padding: 0 32rpx; }
-.mode-tabs { display: flex; gap: 20rpx; padding: 12rpx 0; }
-.mode-tab {
-  display: inline-flex; align-items: center; gap: 8rpx; padding: 16rpx 32rpx;
-  background: $she-white; border-radius: 40rpx; transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-  box-shadow: $she-shadow-sm;
-
-  .mode-icon { font-size: 28rpx; }
-  .mode-label { font-size: 26rpx; color: $she-sub; font-weight: 500; }
-
-  &.active {
-    background: $she-gradient-primary; transform: scale(1.08);
-    box-shadow: 0 8rpx 24rpx rgba($she-primary, 0.25);
-    .mode-label { color: #fff; font-weight: 600; }
-  }
-}
-
-.mode-content-wrapper { padding: 0 32rpx; min-height: 400rpx; }
-
-/* --------------------------------------------
-// 主卡片
-// -------------------------------------------- */
-.main-card {
-  border-radius: 48rpx; padding: 48rpx 40rpx; color: #fff; position: relative; overflow: hidden; margin-bottom: 32rpx;
-  &.period-card { background: $she-gradient-period; }
-  &.trying-card { background: $she-gradient-trying; }
-  &.pregnant-card { background: $she-gradient-pregnant; }
-  &.nursing-card { background: $she-gradient-nursing; }
-}
-
-.card-glow {
-  position: absolute; top: -100rpx; right: -100rpx; width: 300rpx; height: 300rpx;
-  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%); border-radius: 50%;
-}
-
-.card-content { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; }
-.info-label { font-size: 26rpx; opacity: 0.9; margin-bottom: 12rpx; display: block; }
-.info-value {
-  display: flex; align-items: baseline; margin-bottom: 8rpx;
-  .num { font-size: 96rpx; font-weight: 700; line-height: 1; margin-right: 8rpx; }
-  .unit { font-size: 32rpx; font-weight: 500; }
-  .date-text { font-size: 56rpx; font-weight: 700; }
-}
-.info-sub {
-  font-size: 24rpx; opacity: 0.85;
-  &.highlight { background: rgba(255,255,255,0.25); padding: 4rpx 16rpx; border-radius: 20rpx; display: inline-block; margin-top: 8rpx; font-weight: 500; }
-  &.danger { color: #fff; background: rgba($she-danger, 0.4); }
-}
-
-.card-action {
-  background: rgba(255,255,255,0.25); padding: 12rpx 24rpx; border-radius: 32rpx;
-  backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; gap: 4rpx;
-  .action-text { font-size: 20rpx; font-weight: 600; }
-  .action-icon { font-size: 32rpx; }
-  &:active { transform: scale(0.92); }
-}
-
-/* --------------------------------------------
-// 操作区
-// -------------------------------------------- */
-.action-grid { display: flex; gap: 24rpx; margin-bottom: 32rpx; }
-.action-card {
-  flex: 1; background: $she-white; border-radius: 32rpx; padding: 24rpx;
-  box-shadow: $she-shadow-sm; display: flex; align-items: center; gap: 20rpx; transition: all 0.2s ease;
-  &:active { transform: translateY(4rpx); box-shadow: none; }
-  .action-icon-bg {
-    width: 72rpx; height: 72rpx; border-radius: 20rpx; @include flex-center;
-    &.pink { background: rgba($she-period, 0.1); .action-icon { color: $she-period; } }
-    &.blue { background: rgba($she-info, 0.1); .action-icon { color: $she-info; } }
-    .action-icon { font-size: 36rpx; }
-  }
-  .action-info { flex: 1; min-width: 0; }
-  .action-label { font-size: 26rpx; font-weight: 700; color: $she-title; display: block; }
-  .action-desc { font-size: 20rpx; color: $she-muted; display: block; }
-}
-
-.quick-tools {
-  display: flex; justify-content: space-around; background: $she-white; padding: 32rpx;
-  border-radius: 32rpx; box-shadow: $she-shadow-sm; margin-bottom: 32rpx;
-  .tool-item {
-    display: flex; flex-direction: column; align-items: center; gap: 12rpx;
-    .tool-icon {
-      width: 90rpx; height: 90rpx; border-radius: 50%; background: $she-bg; @include flex-center; font-size: 40rpx;
-      &.purple { color: $she-trying; } &.orange { color: $she-nursing; } &.pink { color: $she-period; }
-    }
-    text { font-size: 22rpx; color: $she-sub; font-weight: 500; }
-    &:active .tool-icon { transform: scale(0.9); background: $she-primary-bg; }
-  }
-}
-
-/* --------------------------------------------
-// 其他卡片
-// -------------------------------------------- */
-.tips-section { padding: 0 32rpx 32rpx; }
-.tips-card {
-  .tips-header { margin-bottom: 16rpx; }
-  .tips-title { font-size: 28rpx; font-weight: 700; color: $she-title; }
-  .tips-more { font-size: 22rpx; color: $she-muted; }
-  .tips-content { font-size: 24rpx; color: $she-sub; line-height: 1.6; }
-}
-
-.checkup-card {
-  .checkup-header { margin-bottom: 20rpx; }
-  .checkup-title { font-size: 28rpx; font-weight: 700; color: $she-title; }
-  .checkup-btn { font-size: 22rpx; color: $she-primary; font-weight: 500; }
-  .checkup-info {
-    background: $she-bg; padding: 24rpx; border-radius: 20rpx; display: flex; justify-content: space-between; align-items: center;
-    .checkup-date { font-size: 26rpx; font-weight: 700; color: $she-text; }
-    .checkup-item { font-size: 24rpx; color: $she-sub; }
-    &.empty { justify-content: center; color: $she-muted; font-size: 24rpx; }
-  }
-}
-
-.baby-list { display: flex; gap: 24rpx; padding: 8rpx 0 32rpx; }
-.baby-card {
-  width: 260rpx; background: $she-white; padding: 24rpx; border-radius: 32rpx; display: flex; align-items: center; gap: 16rpx;
-  .baby-avatar { width: 72rpx; height: 72rpx; background: $she-primary-bg; border-radius: 50%; @include flex-center; font-size: 36rpx; }
-  .baby-info { display: flex; flex-direction: column; .baby-name { font-size: 26rpx; font-weight: 700; color: $she-title; } .baby-age { font-size: 20rpx; color: $she-muted; } }
-}
-.add-baby-card {
-  width: 180rpx; background: $she-bg; border: 2rpx dashed $she-border; border-radius: 32rpx; @include flex-center; flex-direction: column; gap: 4rpx;
-  .add-icon { font-size: 32rpx; color: $she-muted; } .add-text { font-size: 20rpx; color: $she-muted; }
-}
-
-.recovery-card {
-  .recovery-header { margin-bottom: 24rpx; }
-  .recovery-title { font-size: 28rpx; font-weight: 700; color: $she-title; }
-  .recovery-list { display: flex; flex-direction: column; gap: 16rpx; }
-  .recovery-item {
-    display: flex; align-items: center; padding: 24rpx; background: $she-bg; border-radius: 24rpx;
-    .recovery-icon { font-size: 40rpx; margin-right: 20rpx; }
-    .recovery-info { flex: 1; .recovery-label { font-size: 26rpx; font-weight: 700; color: $she-text; display: block; } .recovery-sub { font-size: 20rpx; color: $she-muted; } }
-    .recovery-status { font-size: 22rpx; color: $she-primary; font-weight: 700; }
-    &:active { background: $she-primary-bg; }
-  }
-}
+.warm-mobile{min-height:100vh;padding:calc(22rpx + env(safe-area-inset-top)) 32rpx 28rpx;background:#FAF4F0;color:#382C32;display:flex;flex-direction:column;gap:22rpx;font-size:26rpx;box-sizing:border-box}
+.brand-header{display:flex;align-items:center;gap:14rpx}.brandmark{width:68rpx;height:68rpx;border-radius:22rpx;background:#A64D65;display:flex;justify-content:center;align-items:center}.brand-text{flex:1}.brand-name{display:block;font-weight:760;font-size:38rpx;line-height:1.1}.brand-sub{display:block;font-size:19rpx;color:#75686D;letter-spacing:2rpx;margin-top:4rpx}.brand-actions{display:flex;gap:20rpx;align-items:center}.greeting>text:first-child{display:block;font-size:42rpx;font-weight:760;line-height:1.25}.sub{display:block;color:#75686D;font-size:23rpx;margin-top:7rpx}.mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10rpx}.mode-pill{min-height:61rpx;border:1rpx solid #EADDD8;border-radius:19rpx;background:#FFFDFB;color:#75686D;display:flex;justify-content:center;align-items:center;gap:7rpx;font-size:22rpx}.mode-pill.on{background:#A64D65;color:white;border-color:#A64D65;font-weight:650}.hero{display:flex;align-items:center;justify-content:space-between;gap:15rpx;min-height:305rpx;padding:28rpx;border-radius:37rpx;background:#F5DFE2;overflow:hidden}.hero-info{min-width:0;flex:1}.hero-label{display:block;font-size:23rpx;color:#733047;font-weight:650}.hero-number{font-size:70rpx;font-weight:760;color:#733047;line-height:1.19;margin:14rpx 0 5rpx}.number-unit{font-size:25rpx;margin-left:5rpx}.hero-sub{display:block;font-size:21rpx;color:#75686D;line-height:1.75}.primary{display:flex;align-items:center;justify-content:center;gap:7rpx;background:#A64D65;color:white;font-size:23rpx;font-weight:650;border:0;border-radius:18rpx;margin:16rpx 0 0;padding:12rpx 19rpx;line-height:1.5;width:max-content}.primary:after{border:0}.cycle-ring{width:215rpx;height:215rpx;flex-shrink:0;border-radius:50%;display:grid;place-items:center;position:relative}.ring-inner{position:absolute;inset:16rpx;background:#F5DFE2;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#733047}.ring-inner>text{font-size:19rpx}.ring-inner .ring-number{font-size:49rpx;font-weight:760}.panel{background:#FFFDFB;border:1rpx solid #EADDD8;border-radius:32rpx;padding:23rpx 24rpx}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8rpx;margin-bottom:14rpx}.panel-title{font-size:27rpx;font-weight:720;display:flex;gap:8rpx;align-items:center}.link{color:#A64D65;font-size:22rpx;font-weight:600}.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9rpx}.quick{display:flex;align-items:center;flex-direction:column;font-size:20rpx;gap:11rpx;text-align:center}.tile{width:68rpx;height:68rpx;background:#F6E2E5;border-radius:21rpx;display:flex;align-items:center;justify-content:center;flex:none}.panel-note,.empty-note{font-size:22rpx;color:#75686D;line-height:1.6;display:block}.progress{height:12rpx;background:#F6E2E5;border-radius:12rpx;margin:12rpx 0;overflow:hidden}.progress view{height:100%;background:#A64D65;border-radius:12rpx}.record-row{display:flex;align-items:center;gap:13rpx;border-bottom:1rpx solid #EADDD8;padding:14rpx 0}.record-row:last-child{border:0;padding-bottom:0}.record-row .tile{width:56rpx;height:56rpx;border-radius:17rpx}.row-text{flex:1;min-width:0;font-weight:650;font-size:23rpx}.row-sub{display:block;font-size:20rpx;font-weight:400;color:#75686D;margin-top:5rpx}.status-dot{width:35rpx;height:35rpx;border:1rpx solid #EADDD8;border-radius:50%;display:grid;place-items:center}.status-dot.done{background:#47785D;border-color:#47785D}.privacy{font-size:19rpx;color:#75686D;display:flex;align-items:center;gap:7rpx}.notice{padding:15rpx;border-radius:15rpx;background:#F4E9DD;color:#865B37;font-size:22rpx}.loading-label{color:#75686D;font-size:21rpx}.banner{height:210rpx;border-radius:17rpx;overflow:hidden}.banner-image{width:100%;height:100%}
 </style>

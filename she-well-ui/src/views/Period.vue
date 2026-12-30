@@ -3,7 +3,7 @@
     <!-- 顶部概览 & 快速操作 -->
     <div class="page-header animate-fade-in">
       <div class="header-left">
-        <h1 class="page-title">🩸 经期健康管理</h1>
+        <h1 class="page-title"><SheIcon name="period" :size="18"/> 经期健康管理</h1>
         <p class="page-subtitle">科学追踪周期，精准预测未来，守护您的每一天</p>
       </div>
       <div class="header-right">
@@ -31,7 +31,7 @@
           <div v-if="prediction" class="prediction-main">
             <div class="pred-highlight-box">
               <div class="highlight-item next-period">
-                <div class="item-icon">📅</div>
+                <div class="item-icon"><SheIcon name="calendar" :size="31"/></div>
                 <div class="item-content">
                   <div class="label">预计下次经期</div>
                   <div class="value">{{ prediction.predictedStartDate || '--' }}</div>
@@ -41,7 +41,7 @@
                 </div>
               </div>
               <div class="highlight-item ovulation">
-                <div class="item-icon">🎯</div>
+                <div class="item-icon"><SheIcon name="trying" :size="31"/></div>
                 <div class="item-content">
                   <div class="label">预计排卵日</div>
                   <div class="value">{{ prediction.ovulationDate || '--' }}</div>
@@ -75,7 +75,7 @@
         <div class="card chart-card animate-slide-up" style="animation-delay: 0.1s">
           <div class="card-header">
             <div class="header-info">
-              <span class="card-title">📈 周期健康趋势</span>
+              <span class="card-title"><SheIcon name="chart" :size="18"/> 周期健康趋势</span>
               <span class="card-subtitle">周期长度与经期时长的波动分析</span>
             </div>
             <div class="chart-legend">
@@ -97,7 +97,7 @@
         <!-- 核心统计 -->
         <div class="card stats-overview-card animate-slide-up" style="animation-delay: 0.2s">
           <div class="card-header">
-            <span class="card-title">📊 核心统计</span>
+            <span class="card-title"><SheIcon name="chart" :size="18"/> 核心统计</span>
           </div>
           <div class="stats-grid">
             <div class="stat-box">
@@ -400,8 +400,8 @@ onMounted(() => {
   .legend-item {
     font-size: 12px; color: $she-muted; @include flex-center; gap: 6px;
     .dot { width: 8px; height: 8px; border-radius: 50%; }
-    .dot.cycle { background: #9c27b0; }
-    .dot.period { background: #e91e63; }
+    .dot.cycle { background: #896B9B; }
+    .dot.period { background: #A64D65; }
   }
   .chart-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.7); @include flex-center; font-size: 14px; color: $she-muted; }
 }

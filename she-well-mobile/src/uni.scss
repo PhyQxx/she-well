@@ -1,46 +1,32 @@
+/* 统一布局混入，供各移动端页面使用。 */
+@mixin flex-center { display:flex; align-items:center; justify-content:center; }
+@mixin flex-between { display:flex; align-items:center; justify-content:space-between; }
+
 /* ============================================
    SheWell Mobile Design System - uni.scss
    ============================================ */
 
 :root, page {
-  --she-primary: #E91E63;
-  --she-primary-light: #F48FB1;
-  --she-primary-dark: #C2185B;
-  --she-primary-bg: #FCE4EC;
-  --she-gradient-primary: linear-gradient(135deg, #E91E63, #F48FB1);
+  --she-primary: #A64D65;
+  --she-primary-light: #C78696;
+  --she-primary-dark: #733047;
+  --she-primary-bg: #F6E2E5;
+  --she-gradient-primary: linear-gradient(135deg, #A64D65, #C78696);
 }
 
 .theme-period {
-  --she-primary: #E91E63;
-  --she-primary-light: #F48FB1;
-  --she-primary-dark: #C2185B;
-  --she-primary-bg: #FCE4EC;
-  --she-gradient-primary: linear-gradient(135deg, #E91E63, #F48FB1);
+  --she-primary: #A64D65;
+  --she-primary-light: #C78696;
+  --she-primary-dark: #733047;
+  --she-primary-bg: #F6E2E5;
+  --she-gradient-primary: linear-gradient(135deg, #A64D65, #C78696);
 }
 
-.theme-trying {
-  --she-primary: #9C27B0;
-  --she-primary-light: #CE93D8;
-  --she-primary-dark: #7B1FA2;
-  --she-primary-bg: #F3E5F5;
-  --she-gradient-primary: linear-gradient(135deg, #9C27B0, #CE93D8);
-}
+.theme-trying { --she-primary: #A64D65; --she-primary-light: #C78696; --she-primary-dark: #733047; --she-primary-bg: #F6E2E5; --she-gradient-primary: linear-gradient(135deg,#A64D65,#C78696); }
 
-.theme-pregnant {
-  --she-primary: #4CAF50;
-  --she-primary-light: #A5D6A7;
-  --she-primary-dark: #388E3C;
-  --she-primary-bg: #E8F5E9;
-  --she-gradient-primary: linear-gradient(135deg, #4CAF50, #A5D6A7);
-}
+.theme-pregnant { --she-primary: #A64D65; --she-primary-light: #C78696; --she-primary-dark: #733047; --she-primary-bg: #F6E2E5; --she-gradient-primary: linear-gradient(135deg,#A64D65,#C78696); }
 
-.theme-nursing {
-  --she-primary: #FF9800;
-  --she-primary-light: #FFCC80;
-  --she-primary-dark: #F57C00;
-  --she-primary-bg: #FFF3E0;
-  --she-gradient-primary: linear-gradient(135deg, #FF9800, #FFCC80);
-}
+.theme-nursing { --she-primary: #A64D65; --she-primary-light: #C78696; --she-primary-dark: #733047; --she-primary-bg: #F6E2E5; --she-gradient-primary: linear-gradient(135deg,#A64D65,#C78696); }
 
 /* --------------------------------------------
 // Brand Colors (映射到 CSS 变量)
@@ -53,20 +39,20 @@ $she-primary-bg:   var(--she-primary-bg);
 /* --------------------------------------------
 // Semantic Colors (原有变量保持，作为辅助)
 // -------------------------------------------- */
-$she-period:   #E91E63;
-$she-trying:   #9C27B0;
-$she-pregnant: #4CAF50;
-$she-nursing:  #FF9800;
+$she-period:   #A64D65;
+$she-trying:   #896B9B;
+$she-pregnant: #47785D;
+$she-nursing:  #A97648;
 
 /* 功能色 */
-$she-success: #00C9A7;
-$she-warning: #FFB830;
-$she-danger:  #FF5252;
-$she-info:    #748FFC;
+$she-success: #47785D;
+$she-warning: #A97648;
+$she-danger:  #B24A57;
+$she-info:    #53799C;
 
 /* 渐变色 (语义色之后) */
 $she-gradient-primary:  linear-gradient(135deg, $she-primary, $she-primary-light);
-$she-gradient-bg:       linear-gradient(180deg, #FCE4EC 0%, #FAF8FB 100%);
+$she-gradient-bg:       linear-gradient(180deg, #F6E2E5 0%, #FAF4F0 100%);
 /* Shadows */
 $she-shadow-sm: 0 4rpx 16rpx rgba(0,0,0,0.04);
 $she-shadow-md: 0 8rpx 32rpx rgba(0,0,0,0.08);
@@ -74,23 +60,23 @@ $she-shadow-lg: 0 16rpx 48rpx rgba(0,0,0,0.12);
 
 /* 渐变色 (语义色之后) */
 $she-gradient-primary:  linear-gradient(135deg, $she-primary, $she-primary-light);
-$she-gradient-bg:       linear-gradient(180deg, #FCE4EC 0%, #FAF8FB 100%);
-$she-gradient-period:   linear-gradient(135deg, $she-period, #F8BBD9);
-$she-gradient-trying:   linear-gradient(135deg, $she-trying, #CE93D8);
-$she-gradient-pregnant: linear-gradient(135deg, $she-pregnant, #A5D6A7);
-$she-gradient-nursing:  linear-gradient(135deg, $she-nursing, #FFCC80);
+$she-gradient-bg:       linear-gradient(180deg, #F6E2E5 0%, #FAF4F0 100%);
+$she-gradient-period:   linear-gradient(135deg, $she-period, #E8B8C2);
+$she-gradient-trying:   linear-gradient(135deg, $she-trying, #B99AC8);
+$she-gradient-pregnant: linear-gradient(135deg, $she-pregnant, #A6C2AB);
+$she-gradient-nursing:  linear-gradient(135deg, $she-nursing, #D6B38E);
 
 /* -------------------------------------------- */
 // Neutral Colors (中性色)
 // -------------------------------------------- */
 
-$she-title:  #1A1A2E;
-$she-text:   #333333;
-$she-sub:    #666666;
-$she-muted:  #999999;
-$she-border: #F0F0F0;
-$she-bg:     #FAF8FB;
-$she-white:  #FFFFFF;
+$she-title:  #382C32;
+$she-text:   #382C32;
+$she-sub:    #75686D;
+$she-muted:  #85777C;
+$she-border: #EADDD8;
+$she-bg:     #FAF4F0;
+$she-white:  #FFFDFB;
 
 /* --------------------------------------------
 // Typography
@@ -268,10 +254,10 @@ view, text {
   padding: 40rpx;
   color: #fff;
 
-  &.period { background: linear-gradient(135deg, $she-period, #F8BBD9); }
-  &.trying { background: linear-gradient(135deg, $she-trying, #CE93D8); }
-  &.pregnant { background: linear-gradient(135deg, $she-pregnant, #A5D6A7); }
-  &.nursing { background: linear-gradient(135deg, $she-nursing, #FFCC80); }
+  &.period { background: linear-gradient(135deg, $she-period, #E8B8C2); }
+  &.trying { background: linear-gradient(135deg, $she-trying, #B99AC8); }
+  &.pregnant { background: linear-gradient(135deg, $she-pregnant, #A6C2AB); }
+  &.nursing { background: linear-gradient(135deg, $she-nursing, #D6B38E); }
 }
 
 /* --------------------------------------------

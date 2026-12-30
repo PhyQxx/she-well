@@ -6,7 +6,7 @@
       <view class="header-content">
         <text class="back-btn" @click="goBack">←</text>
         <view class="header-center">
-          <text class="header-icon">💬</text>
+          <SheIcon class="header-icon" name="community" :size="42" tone="white"/>
           <text class="header-title">问答详情</text>
         </view>
         <view class="header-right"></view>
@@ -30,13 +30,13 @@
 
     <!-- AI 回答 -->
     <view class="ai-answer-section" v-if="aiAnswer">
-      <view class="ai-badge">🤖 AI 助手</view>
+      <view class="ai-badge">AI 助手</view>
       <view class="ai-text">{{ aiAnswer }}</view>
     </view>
 
     <!-- 回答列表 -->
     <view class="answers-section">
-      <view class="section-title">💬 姐妹回答 ({{ answers.length }})</view>
+      <view class="section-title">姐妹回答 ({{ answers.length }})</view>
       <view v-if="!answers.length && !aiAnswer" class="empty-tip">还没有人回答，来做第一个回答者吧！</view>
 
       <view v-for="a in answers" :key="a.id" class="answer-card" :class="{ accepted: a.isAccepted }">
@@ -241,7 +241,7 @@ onMounted(() => {
 .cat-经期问题 { background: rgba($she-primary, 0.1); color: $she-primary; }
 .cat-备孕怀孕 { background: rgba($she-trying, 0.1); color: $she-trying; }
 .cat-妇科疾病 { background: rgba($she-danger, 0.1); color: $she-danger; }
-.cat-两性健康 { background: rgba(#E91E63, 0.1); color: #E91E63; }
+.cat-两性健康 { background: rgba(#A64D65, 0.1); color: #A64D65; }
 .cat-心理情绪 { background: rgba($she-info, 0.1); color: $she-info; }
 .cat-生活养生 { background: rgba($she-pregnant, 0.1); color: $she-pregnant; }
 .cat-通用 { background: $she-bg; color: $she-sub; }

@@ -29,7 +29,7 @@
             @click="switchType(t.key)"
           >
             <view class="tab-icon-box">
-              <text class="tab-icon">{{ t.icon }}</text>
+              <SheIcon :name="t.icon" :size="48" :tone="currentType===t.key?'white':'brand'"/>
             </view>
             <text class="tab-label">{{ t.label }}</text>
             <view class="active-dot" v-if="currentType === t.key"></view>
@@ -44,7 +44,7 @@
         <!-- 1. 经期打卡 -->
         <view v-if="currentType === 'period'" class="form-section">
           <view class="section-title">
-            <text class="title-text">🩸 经期动态</text>
+            <text class="title-text">经期动态</text>
             <text class="title-desc">记录身体细微变化</text>
           </view>
           
@@ -90,7 +90,7 @@
         <!-- 2. 体温打卡 -->
         <view v-if="currentType === 'bbt'" class="form-section">
           <view class="section-title">
-            <text class="title-text">🌡️ 基础体温</text>
+            <text class="title-text">基础体温</text>
             <text class="title-desc">建议每日晨起固定时间测量</text>
           </view>
           
@@ -119,7 +119,7 @@
           </view>
 
           <view class="temp-tip-card">
-            <text class="tip-icon">💡</text>
+            <SheIcon class="tip-icon" name="discover" :size="42"/>
             <text class="tip-text">排卵后体温会有明显的阶梯式上升。坚持记录1-3个月即可发现规律。</text>
           </view>
         </view>
@@ -127,7 +127,7 @@
         <!-- 3. 排卵试纸 -->
         <view v-if="currentType === 'strip'" class="form-section">
           <view class="section-title">
-            <text class="title-text">🧪 排卵试纸</text>
+            <text class="title-text">排卵试纸</text>
             <text class="title-desc">精准捕捉排卵峰值</text>
           </view>
           
@@ -161,14 +161,14 @@
         <!-- 4. 同房记录 -->
         <view v-if="currentType === 'intercourse'" class="form-section">
           <view class="section-title">
-            <text class="title-text">💕 同房记录</text>
+            <text class="title-text">同房记录</text>
             <text class="title-desc">记录每一个甜蜜时刻</text>
           </view>
           
           <view class="input-list">
             <view class="input-item">
               <view class="item-left">
-                <text class="item-icon">📅</text>
+                <SheIcon class="item-icon" name="calendar" :size="42"/>
                 <text class="item-label">发生日期</text>
               </view>
               <picker mode="date" :value="icDate" @change="e => icDate = e.detail.value">
@@ -177,7 +177,7 @@
             </view>
             <view class="input-item">
               <view class="item-left">
-                <text class="item-icon">⏰</text>
+                <SheIcon class="item-icon" name="clock" :size="42"/>
                 <text class="item-label">具体时间</text>
               </view>
               <picker mode="time" :value="icTime" @change="e => icTime = e.detail.value">
@@ -186,7 +186,7 @@
             </view>
             <view class="input-item no-border">
               <view class="item-left">
-                <text class="item-icon">💬</text>
+                <SheIcon class="item-icon" name="community" :size="42"/>
                 <text class="item-label">爱的备注</text>
               </view>
               <input class="item-input" v-model="icNote" placeholder="可选填..." />
@@ -197,7 +197,7 @@
         <!-- 5. 生活方式 -->
         <view v-if="currentType === 'lifestyle'" class="form-section">
           <view class="section-title">
-            <text class="title-text">🌿 身心状态</text>
+            <text class="title-text">身心状态</text>
             <text class="title-desc">全方位关注你的生活品质</text>
           </view>
           
@@ -253,7 +253,7 @@
     <!-- 成功反馈弹窗 -->
     <view class="success-toast" v-if="showSuccess">
       <view class="toast-content">
-        <text class="toast-icon">✨</text>
+        <SheIcon class="toast-icon" name="discover" :size="42"/>
         <text class="toast-text">记录成功</text>
       </view>
     </view>
@@ -262,6 +262,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import { checkin, bbt, ovulation, intercourse, user } from '@/api/index.js'
 
 const todayFull = new Date()
@@ -272,11 +273,11 @@ const currentMode = ref('period')
 const showSuccess = ref(false)
 
 const checkinTypes = [
-  { key: 'period', label: '经期', icon: '🩸' },
-  { key: 'lifestyle', label: '生活', icon: '🌿' },
-  { key: 'bbt', label: '体温', icon: '🌡️' },
-  { key: 'strip', label: '试纸', icon: '🧪' },
-  { key: 'intercourse', label: '同房', icon: '💕' },
+  { key: 'period', label: '经期', icon: 'period' },
+  { key: 'lifestyle', label: '生活', icon: 'leaf' },
+  { key: 'bbt', label: '体温', icon: 'thermometer' },
+  { key: 'strip', label: '试纸', icon: 'strip' },
+  { key: 'intercourse', label: '同房', icon: 'heart' },
 ]
 
 const periodTags = ['痛经', '腹胀', '腰痛', '乳房胀痛', '情绪波动', '疲惫', '头痛', '恶心', '失眠', '水肿']
@@ -336,7 +337,7 @@ function uploadStripImg() {
 }
 
 async function submitCheckin() {
-  const todayDate = new Date().toISOString().slice(0, 10)
+  const d=new Date(); const todayDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
   uni.showLoading({ title: '提交中' })
   try {
     if (currentType.value === 'period') {
@@ -352,19 +353,21 @@ async function submitCheckin() {
     }
     uni.hideLoading()
     showSuccess.value = true
-    setTimeout(() => { showSuccess.value = false; uni.navigateBack() }, 1500)
+    setTimeout(() => { showSuccess.value = false; uni.switchTab({url:'/pages/index/index'}) }, 1500)
   } catch {
     uni.hideLoading()
     uni.showToast({ title: '提交失败', icon: 'none' })
   }
 }
 
+onShow(()=>{ const type=uni.getStorageSync('sw_checkin_type'); if(checkinTypes.some(t=>t.key===type)) { currentType.value=type; uni.removeStorageSync('sw_checkin_type') } })
+
 onMounted(async () => {
   const token = uni.getStorageSync('sw_token')
   if (!token) { uni.reLaunch({ url: '/pages/login/login' }); return }
   try {
     const res = await user.getProfile()
-    if (res.data) currentMode.value = res.data.currentMode || 'period'
+    if (res) currentMode.value = res.currentMode || 'period'
   } catch {}
 })
 </script>
@@ -399,7 +402,7 @@ onMounted(async () => {
     @include flex-center;
     flex-direction: column;
     box-shadow: $she-shadow-sm;
-    border: 1rpx solid #F0F0F0;
+    border: 1rpx solid #EADDD8;
     
     .date-num { font-size: 40rpx; font-weight: 800; color: $she-primary; line-height: 1; }
     .month-text { font-size: 20rpx; color: $she-muted; margin-top: 4rpx; font-weight: 600; }
@@ -495,7 +498,7 @@ onMounted(async () => {
   border-radius: 40rpx;
   font-size: 26rpx;
   color: $she-sub;
-  border: 1rpx solid #F0F0F0;
+  border: 1rpx solid #EADDD8;
   transition: all 0.2s;
   &:active { transform: scale(0.95); }
   &.selected { background: rgba($she-primary, 0.08); color: $she-primary; border-color: $she-primary; font-weight: 600; }

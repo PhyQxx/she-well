@@ -12,26 +12,26 @@
     <div class="login-container">
       <div class="login-left">
         <div class="brand-section">
-          <div class="brand-logo">🌸</div>
+          <div class="brand-logo"><SheIcon name="brand" :size="60"/></div>
           <h1 class="brand-name">SheWell</h1>
           <p class="brand-slogan">女性健康管理系统</p>
         </div>
 
         <div class="feature-list">
           <div class="feature-item">
-            <span class="feature-icon">📊</span>
+            <span class="feature-icon"><SheIcon name="chart" :size="23"/></span>
             <span class="feature-text">数据可视化分析</span>
           </div>
           <div class="feature-item">
-            <span class="feature-icon">👩‍⚕️</span>
+            <span class="feature-icon"><SheIcon name="expert" :size="23"/></span>
             <span class="feature-text">专业健康顾问</span>
           </div>
           <div class="feature-item">
-            <span class="feature-icon">🔒</span>
+            <span class="feature-icon"><SheIcon name="lock" :size="23"/></span>
             <span class="feature-text">隐私数据保护</span>
           </div>
           <div class="feature-item">
-            <span class="feature-icon">🤖</span>
+            <span class="feature-icon"><SheIcon name="ai" :size="23"/></span>
             <span class="feature-text">AI 智能助手</span>
           </div>
         </div>
@@ -51,7 +51,7 @@
           <el-form :model="form" class="login-form" @submit.prevent="handleLogin">
             <el-form-item>
               <div class="input-wrapper">
-                <span class="input-icon">👤</span>
+                <span class="input-icon"><SheIcon name="person" :size="23"/></span>
                 <el-input
                   v-model="form.username"
                   placeholder="请输入管理员账号"
@@ -63,7 +63,7 @@
 
             <el-form-item>
               <div class="input-wrapper">
-                <span class="input-icon">🔒</span>
+                <span class="input-icon"><SheIcon name="lock" :size="23"/></span>
                 <el-input
                   v-model="form.password"
                   type="password"

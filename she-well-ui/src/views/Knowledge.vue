@@ -21,7 +21,7 @@
           </el-input>
         </div>
       </div>
-      <div class="hero-deco">📚</div>
+      <div class="hero-deco"><SheIcon name="book" :size="31"/></div>
     </div>
 
     <el-row :gutter="24" class="main-content">
@@ -107,7 +107,7 @@
             >
               <div class="entry-cover-wrapper">
                 <el-image :src="article.coverImage" fit="cover" class="entry-cover">
-                  <template #error><div class="cover-placeholder">📖</div></template>
+                  <template #error><div class="cover-placeholder"><SheIcon name="book" :size="31"/></div></template>
                 </el-image>
                 <div class="entry-category" v-if="article.categoryName">{{ article.categoryName }}</div>
               </div>
@@ -307,7 +307,7 @@ onMounted(async () => {
 // --------------------------------------------
 .knowledge-hero {
   height: 340px;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: linear-gradient(135deg, #382C32 0%, #16213e 100%);
   border-radius: $she-radius-2xl;
   margin-bottom: $she-space-10;
   position: relative;

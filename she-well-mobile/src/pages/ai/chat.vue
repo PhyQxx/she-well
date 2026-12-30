@@ -10,7 +10,7 @@
           <text class="back-icon">✕</text>
         </view>
         <view class="header-center">
-          <view class="ai-avatar">🤖</view>
+          <view class="ai-avatar"><SheIcon name="ai" :size="65"/></view>
           <view class="ai-status-info">
             <text class="ai-name">SheWell AI 助手</text>
             <view class="status-indicator">
@@ -38,7 +38,7 @@
         <!-- 欢迎模块 -->
         <view v-if="messages.length === 0" class="welcome-box animate-slide-up">
           <view class="welcome-header">
-            <view class="welcome-logo">🌸</view>
+            <view class="welcome-logo"><SheIcon name="brand" :size="65"/></view>
             <text class="welcome-title">你好，我是你的健康伙伴</text>
             <text class="welcome-desc">分享你的困惑，我会用专业知识为你解答</text>
           </view>
@@ -52,7 +52,7 @@
                 class="suggest-item shadow-sm"
                 @click="sendQuick(q)"
               >
-                <text class="suggest-icon">💬</text>
+                <SheIcon class="suggest-icon" name="community" :size="42"/>
                 <text class="suggest-text">{{ q }}</text>
               </view>
             </view>
@@ -67,7 +67,7 @@
           :class="msg.role"
         >
           <view class="msg-avatar-box" v-if="msg.role === 'assistant'">
-            <text>🤖</text>
+            <SheIcon name="ai" :size="42"/>
           </view>
           <view class="msg-body">
             <view class="msg-bubble shadow-sm">
@@ -83,7 +83,7 @@
         <!-- 正在思考 -->
         <view class="message-row assistant" v-if="isTyping">
           <view class="msg-avatar-box">
-            <text>🤖</text>
+            <SheIcon name="ai" :size="42"/>
           </view>
           <view class="msg-body">
             <view class="msg-bubble typing-bubble">
@@ -105,15 +105,15 @@
       <!-- 快捷工具条 -->
       <view class="tool-bar" v-if="!inputFocused">
         <view class="tool-item" @click="handleTool('advice')">
-          <text class="tool-icon">💡</text>
+          <SheIcon class="tool-icon" name="discover" :size="42"/>
           <text class="tool-label">健康建议</text>
         </view>
         <view class="tool-item" @click="handleTool('cycle')">
-          <text class="tool-icon">📊</text>
+          <SheIcon class="tool-icon" name="chart" :size="42"/>
           <text class="tool-label">周期分析</text>
         </view>
         <view class="tool-item" @click="handleTool('strip')">
-          <text class="tool-icon">🧪</text>
+          <SheIcon class="tool-icon" name="strip" :size="42"/>
           <text class="tool-label">试纸识别</text>
         </view>
       </view>
@@ -259,7 +259,7 @@ onMounted(() => {
 .immersive-header {
   background: #FFF;
   padding: 20rpx 32rpx;
-  border-bottom: 1rpx solid #F0F0F0;
+  border-bottom: 1rpx solid #EADDD8;
   z-index: 100;
 }
 
@@ -379,7 +379,7 @@ onMounted(() => {
 
 // 底部区域
 .chat-footer {
-  background: #FFF; padding: 20rpx 32rpx 60rpx; border-top: 1rpx solid #F0F0F0; box-shadow: 0 -4rpx 20rpx rgba(0,0,0,0.02);
+  background: #FFF; padding: 20rpx 32rpx 60rpx; border-top: 1rpx solid #EADDD8; box-shadow: 0 -4rpx 20rpx rgba(0,0,0,0.02);
   &.focused { padding-bottom: 20rpx; }
 }
 

@@ -1,5 +1,5 @@
 server:
-  port: 8097
+  port: ${SHE_WELL_SERVER_PORT:8097}
   servlet:
     context-path: /
 
@@ -10,9 +10,9 @@ spring:
   # ========== MySQL ==========
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/she_well?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:123456}
+    url: ${SHE_WELL_DB_URL:jdbc:mysql://127.0.0.1:3306/she_well?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8}
+    username: ${SHE_WELL_DB_USERNAME:root}
+    password: ${SHE_WELL_DB_PASSWORD:123456}
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 5
@@ -23,9 +23,10 @@ spring:
   # ========== Redis ==========
   data:
     redis:
-      host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
-      database: 0
+      host: ${SHE_WELL_REDIS_HOST:127.0.0.1}
+      port: ${SHE_WELL_REDIS_PORT:6379}
+      password: ${SHE_WELL_REDIS_PASSWORD:}
+      database: ${SHE_WELL_REDIS_DATABASE:0}
       timeout: 5000
       lettuce:
         pool:
@@ -60,17 +61,17 @@ mybatis-plus:
 
 # ========== JWT ==========
 jwt:
-  secret: ${JWT_SECRET:she-well-jwt-secret-key-2026-phy}
-  ttl: ${JWT_TTL:86400000}
+  secret: ${SHE_WELL_JWT_SECRET:she-well-jwt-secret-key-2026-phy}
+  ttl: ${SHE_WELL_JWT_TTL:86400000}
 
 # ========== FTP 文件存储 ==========
 ftp:
-  host: ${FTP_HOST:127.0.0.1}
-  port: ${FTP_PORT:21}
-  username: ${FTP_USERNAME:anonymous}
-  password: ${FTP_PASSWORD:}
-  base-path: /
-  url-prefix: http://127.0.0.1
+  host: ${SHE_WELL_FTP_HOST:127.0.0.1}
+  port: ${SHE_WELL_FTP_PORT:21}
+  username: ${SHE_WELL_FTP_USERNAME:anonymous}
+  password: ${SHE_WELL_FTP_PASSWORD:}
+  base-path: ${SHE_WELL_FTP_BASE_PATH:/}
+  url-prefix: ${SHE_WELL_FTP_URL_PREFIX:http://127.0.0.1}
   dir:
     avatar: avatar
     post: post
@@ -83,8 +84,14 @@ ftp:
     expert: expert
 
 # ========== Knife4j (Swagger文档) ==========
+springdoc:
+  api-docs:
+    enabled: ${SHE_WELL_SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SHE_WELL_SWAGGER_ENABLED:true}
+
 knife4j:
-  enable: true
+  enable: ${SHE_WELL_SWAGGER_ENABLED:true}
   setting:
     language: zh_cn
 

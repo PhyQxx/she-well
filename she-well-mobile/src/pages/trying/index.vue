@@ -15,7 +15,7 @@
     <!-- 排卵追踪卡片 -->
     <view class="ovu-card">
       <view class="ovu-left">
-        <view class="ovu-label">🎯 排卵日</view>
+        <view class="ovu-label">排卵日</view>
         <view class="ovu-date">{{ ovulationDate || '—' }}</view>
         <view class="ovu-status-badge" :class="ovuStatusClass">{{ ovuStatusText }}</view>
       </view>
@@ -38,12 +38,12 @@
     <!-- LH试纸记录 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">🧪 排卵试纸</text>
+        <text class="section-title">排卵试纸</text>
         <text class="add-btn" @click="addStripRecord">+ 记录</text>
       </view>
 
       <view v-if="stripRecords.length === 0" class="empty-state">
-        <text class="empty-icon">🧪</text>
+        <SheIcon class="empty-icon" name="strip" :size="42"/>
         <text class="empty-text">暂无试纸记录</text>
       </view>
 
@@ -60,12 +60,12 @@
     <!-- 同房记录 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">💕 同房记录</text>
+        <text class="section-title">同房记录</text>
         <text class="add-btn" @click="showIcDialog = true">+ 添加</text>
       </view>
 
       <view v-if="icRecords.length === 0" class="empty-state">
-        <text class="empty-icon">💕</text>
+        <SheIcon class="empty-icon" name="heart" :size="42"/>
         <text class="empty-text">暂无同房记录，点击添加</text>
       </view>
 
@@ -83,12 +83,12 @@
     <!-- 基础体温 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">🌡️ 基础体温</text>
+        <text class="section-title">基础体温</text>
         <text class="add-btn" @click="showBbtDialog = true">+ 记录</text>
       </view>
 
       <view v-if="bbtRecords.length === 0" class="empty-state">
-        <text class="empty-icon">🌡️</text>
+        <SheIcon class="empty-icon" name="thermometer" :size="42"/>
         <text class="empty-text">暂无体温数据</text>
       </view>
 
@@ -106,13 +106,13 @@
     <!-- AI 建议 -->
     <view class="section-card ai-card">
       <view class="section-header">
-        <text class="section-title">🤖 AI 备孕建议</text>
+        <text class="section-title">AI 备孕建议</text>
       </view>
 
       <view v-if="aiAdvice" class="ai-content">{{ aiAdvice }}</view>
       <view v-else-if="aiLoading" class="ai-loading">正在生成建议...</view>
       <view v-else class="empty-state">
-        <text class="empty-icon">🤖</text>
+        <SheIcon class="empty-icon" name="ai" :size="42"/>
         <text class="empty-text">点击按钮获取个性化备孕建议</text>
       </view>
 
@@ -434,9 +434,9 @@ onMounted(loadData)
   border-radius: 16rpx;
   background: $she-bg;
 
-  &.chip-negative { background: #f5f5f5; .chip-result { color: $she-muted; } }
-  &.chip-weak { background: #FFF3E0; .chip-result { color: $she-warning; } }
-  &.chip-positive { background: #FCE4EC; .chip-result { color: $she-primary; } }
+  &.chip-negative { background: #FAF4F0; .chip-result { color: $she-muted; } }
+  &.chip-weak { background: #F4E9DD; .chip-result { color: $she-warning; } }
+  &.chip-positive { background: #F6E2E5; .chip-result { color: $she-primary; } }
   &.chip-strong { background: $she-primary; .chip-result { color: #fff; } }
 }
 

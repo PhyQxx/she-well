@@ -1,0 +1,17 @@
+/* 暖杏花语：三端共用视觉语义，生命阶段保留独立业务标识。 */
+html:root{--she-primary:#A64D65;--she-primary-dark:#733047;--she-primary-light:#C78696;--she-primary-bg:#F6E2E5;--she-gradient-primary:linear-gradient(135deg,#A64D65,#C78696);--sw-bg:#FAF4F0;--sw-panel:#FFFDFB;--sw-text:#382C32;--sw-muted:#75686D;--sw-border:#EADDD8;--sw-green:#47785D;--sw-tint:#F6E2E5;--el-color-primary:#A64D65;--el-color-primary-light-3:#C78696;--el-color-primary-light-5:#D9A6B0;--el-color-primary-light-7:#ECD1D7;--el-color-primary-light-8:#F6E2E5;--el-color-primary-light-9:#FAEFF0;--el-color-primary-dark-2:#733047;--el-bg-color:#FFFDFB;--el-bg-color-page:#FAF4F0;--el-fill-color-blank:#FFFDFB;--el-border-color:#EADDD8;--el-border-color-light:#EADDD8;--el-text-color-primary:#382C32;--el-text-color-regular:#51464A;--el-text-color-secondary:#75686D;--el-border-radius-base:9px}
+body{background:var(--sw-bg);color:var(--sw-text)}
+.el-card{border:1px solid var(--sw-border);border-radius:16px;box-shadow:none!important;background:var(--sw-panel)}
+.el-card__header{border-bottom:1px solid var(--sw-border)}
+.el-table{--el-table-header-bg-color:#F6E2E5;--el-table-row-hover-bg-color:#FAEFF0;border-radius:8px}
+.el-table th.el-table__cell{background:#F6E2E5!important;color:#51464A;font-size:12px;font-weight:650}
+.el-table td.el-table__cell{padding:10px 0}
+.el-input__wrapper.is-focus,.el-select__wrapper.is-focused{box-shadow:0 0 0 1px var(--she-primary) inset!important}
+.el-button--primary{--el-button-bg-color:#A64D65;--el-button-border-color:#A64D65;--el-button-hover-bg-color:#B8687E;--el-button-hover-border-color:#B8687E;--el-button-active-bg-color:#733047;--el-button-active-border-color:#733047;background:#A64D65!important;color:white}
+.el-button--primary.is-link,.el-button--primary.is-text{background:transparent!important;color:#A64D65}
+.el-button--primary.is-plain{background:#F6E2E5!important;color:#733047}
+.el-button--primary.is-disabled{background:#D9A6B0!important;color:white}
+.el-button{border-radius:9px}.el-dialog{max-width:calc(100vw - 24px);border-radius:16px;overflow:hidden}.el-dialog__header{border-bottom:1px solid var(--sw-border);margin-right:0;padding:18px}
+.el-pagination{flex-wrap:wrap}.el-menu{border-right:none!important}.el-tag{border-radius:20px;font-weight:550}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--she-primary);outline-offset:3px}
+@media(max-width:760px){.el-table{max-width:100%}.el-dialog{max-width:calc(100vw - 20px)}.el-pagination{justify-content:flex-start!important}.el-form-item{min-width:0}}

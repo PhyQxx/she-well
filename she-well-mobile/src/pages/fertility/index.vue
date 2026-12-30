@@ -7,7 +7,7 @@
         <text class="header-icon">🌈</text>
         <view class="header-text">
           <text class="header-title">生育力评估</text>
-          <text class="header-sub">科学备孕 · 精准推算</text>
+          <text class="header-sub">周期记录 · 预测参考</text>
         </view>
       </view>
     </view>
@@ -28,7 +28,7 @@
         </view>
       </view>
       <view class="assess-suggestions">
-        <view class="suggestion-title">💡 改善建议</view>
+        <view class="suggestion-title">改善建议</view>
         <view v-for="(s, i) in assessment.suggestions" :key="i" class="suggestion-item">
           {{ i + 1 }}. {{ s }}
         </view>
@@ -37,25 +37,25 @@
 
     <!-- 安全期 / 易孕期 -->
     <view class="period-tabs">
-      <view class="period-tab" :class="{ active: activePeriod === 'safe' }" @click="activePeriod = 'safe'">🔒 安全期</view>
-      <view class="period-tab" :class="{ active: activePeriod === 'fertile' }" @click="activePeriod = 'fertile'">🎯 易孕期</view>
+      <view class="period-tab" :class="{ active: activePeriod === 'safe' }" @click="activePeriod = 'safe'">周期参考</view>
+      <view class="period-tab" :class="{ active: activePeriod === 'fertile' }" @click="activePeriod = 'fertile'">易孕期</view>
     </view>
 
     <view v-if="activePeriod === 'safe'" class="period-content">
       <view class="period-card safe">
-        <view class="period-card-title">🛡️ 安全期计算</view>
+        <view class="period-card-title">周期区间参考</view>
         <view class="period-row">
-          <view class="period-label">绝对安全期</view>
+          <view class="period-label">预测经期区间</view>
           <view class="period-value highlight">{{ safePeriod.absoluteSafeStart?.slice(5) || '—' }} ~ {{ safePeriod.absoluteSafeEnd?.slice(5) || '—' }}</view>
         </view>
-        <view class="period-desc">经期第1-4天，受孕概率最低</view>
+        <view class="period-desc">周期估算仅供记录参考</view>
         <view class="period-row">
-          <view class="period-label">相对安全期</view>
+          <view class="period-label">周期参考区间</view>
           <view class="period-value">{{ safePeriod.relativeSafeStart?.slice(5) || '—' }} ~ {{ safePeriod.relativeSafeEnd?.slice(5) || '—' }}</view>
         </view>
         <view class="period-desc">易孕期结束后至下次月经前</view>
       </view>
-      <view class="disclaimer">⚠️ 安全期避孕法并非100%有效，建议结合其他避孕方式</view>
+      <view class="disclaimer">周期估算不能用于避孕判断或医学诊断</view>
     </view>
 
     <view v-if="activePeriod === 'fertile'" class="period-content">
@@ -69,9 +69,9 @@
           <view class="period-label">排卵日预测</view>
           <view class="period-value highlight" style="color:$she-primary">{{ fertilePeriod.peakOvulation?.slice(5) || '—' }}</view>
         </view>
-        <view class="period-desc">排卵日前后1-2天为最佳受孕时机</view>
+        <view class="period-desc">仅展示系统根据记录生成的预测日期</view>
         <view class="peak-days" v-if="fertilePeriod.peakDays?.length">
-          <view class="peak-title">🔴 最佳受孕日</view>
+          <view class="peak-title">🔴 预测易孕日期</view>
           <view class="peak-list">
             <view v-for="d in fertilePeriod.peakDays" :key="d" class="peak-day">{{ d?.slice(5) || d }}</view>
           </view>
@@ -81,10 +81,10 @@
 
     <!-- 每日受孕几率 -->
     <view class="section-card">
-      <view class="section-title">📊 今日受孕几率</view>
+      <view class="section-title">每日周期预测</view>
       <view class="chance-card" :class="'chance-' + dailyChance.chance">
         <view class="chance-icon">{{ chanceIcon }}</view>
-        <view class="chance-text">{{ dailyChance.description || '加载中...' }}</view>
+        <view class="chance-text">{{ dailyChance.description || '暂无可用预测' }}</view>
       </view>
       <view class="chance-legend">
         <view class="legend-item"><view class="legend-dot high"></view>高 (排卵日前后2天)</view>
@@ -95,7 +95,7 @@
 
     <!-- AI 生育建议 -->
     <view class="section-card">
-      <view class="section-title">🤖 AI 生育健康指导</view>
+      <view class="section-title">AI 生育健康指导</view>
       <view class="ai-advice" v-if="aiAdvice">{{ aiAdvice }}</view>
       <view class="ai-loading" v-else-if="aiLoading">正在生成个性化建议...</view>
       <view class="empty-tip" v-else>基于您的周期数据获取个性化生育建议</view>
@@ -137,18 +137,18 @@ async function loadData() {
       fertility.dailyChance({}),
     ])
     assessment.value = {
-      level: assessRes?.data?.level || assessRes?.data?.level || 'medium',
-      factors: assessRes?.data?.factors || [],
-      suggestions: assessRes?.data?.suggestions || [],
+      level: assessRes?.level || '',
+      factors: assessRes?.factors || [],
+      suggestions: assessRes?.suggestions || [],
     }
-    safePeriod.value = safeRes?.data || {}
-    fertilePeriod.value = fertileRes?.data || {}
+    safePeriod.value = safeRes || {}
+    fertilePeriod.value = fertileRes || {}
     dailyChance.value = {
-      chance: chanceRes?.data?.chance || 'low',
-      description: chanceRes?.data?.description || '',
+      chance: fertileRes?.peakOvulation ? (chanceRes?.chance || '') : '',
+      description: fertileRes?.peakOvulation ? (chanceRes?.description || '暂无预测') : '暂无足够预测数据',
     }
   } catch (e) {
-    assessment.value = { level: 'medium', factors: ['数据加载失败，请检查网络'], suggestions: [] }
+    assessment.value = { level: '', factors: ['数据加载失败，请检查网络'], suggestions: [] }
   }
 }
 

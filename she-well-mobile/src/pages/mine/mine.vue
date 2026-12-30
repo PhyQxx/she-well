@@ -26,7 +26,7 @@
           </view>
           <view class="header-actions">
             <view class="action-circle-btn" @click="toSettings">
-              <text class="icon">⚙️</text>
+              <SheIcon class="icon" name="settings" :size="42"/>
             </view>
           </view>
         </view>
@@ -57,7 +57,7 @@
     <view class="section-container animate-slide-up" style="animation-delay: 0.1s">
       <view class="section-header" @click="toAchievement">
         <view class="header-left">
-          <text class="header-icon">🏆</text>
+          <SheIcon class="header-icon" name="award" :size="42"/>
           <text class="section-title">荣誉成就</text>
         </view>
         <text class="section-more">查看勋章墙 ></text>
@@ -90,11 +90,11 @@
     <view class="grid-menu-container animate-slide-up" style="animation-delay: 0.2s">
       <view class="grid-menu">
         <view class="grid-item" @click="toKnowledge">
-          <view class="item-icon-box blue"><text>📖</text></view>
+          <view class="item-icon-box blue"><SheIcon name="book" :size="42"/></view>
           <text class="item-label">知识库</text>
         </view>
         <view class="grid-item" @click="toReport">
-          <view class="item-icon-box purple"><text>📊</text></view>
+          <view class="item-icon-box purple"><SheIcon name="chart" :size="42"/></view>
           <text class="item-label">健康报告</text>
         </view>
         <view class="grid-item" @click="toFertility">
@@ -102,7 +102,7 @@
           <text class="item-label">生育评估</text>
         </view>
         <view class="grid-item" @click="toReminder">
-          <view class="item-icon-box orange"><text>⏰</text></view>
+          <view class="item-icon-box orange"><SheIcon name="clock" :size="42"/></view>
           <text class="item-label">健康提醒</text>
         </view>
       </view>
@@ -112,14 +112,14 @@
     <view class="list-menu animate-slide-up" style="animation-delay: 0.3s">
       <view class="menu-item" @click="toExpert">
         <view class="menu-left">
-          <text class="menu-icon">👩‍⚕️</text>
+          <SheIcon class="menu-icon" name="expert" :size="42"/>
           <text class="menu-label">专家问答</text>
         </view>
         <text class="menu-arrow">></text>
       </view>
       <view class="menu-item" @click="toNotification">
         <view class="menu-left">
-          <text class="menu-icon">🔔</text>
+          <SheIcon class="menu-icon" name="bell" :size="42"/>
           <text class="menu-label">消息通知</text>
         </view>
         <view class="menu-right">
@@ -129,7 +129,7 @@
       </view>
       <view class="menu-item" @click="toSettings">
         <view class="menu-left">
-          <text class="menu-icon">⚙️</text>
+          <SheIcon class="menu-icon" name="settings" :size="42"/>
           <text class="menu-label">账号设置</text>
         </view>
         <text class="menu-arrow">></text>
@@ -147,24 +147,24 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { user, achievement, checkin, period as periodApi } from '@/api/index.js'
+import { user, achievement, checkin, period as periodApi, notification } from '@/api/index.js'
 
 const nickname = ref('')
 const avatar = ref('')
 const modeLabel = ref('')
-const isLoggedIn = ref(true)
-const hasUnread = ref(true)
+const isLoggedIn = ref(!!uni.getStorageSync('sw_token'))
+const hasUnread = ref(false)
 const statsData = ref({ checkinDays: 0, periodCount: 0, postCount: 0, achievementCount: 0 })
 const achievements = ref([])
 
 async function loadProfile() {
   try {
     const res = await user.getProfile()
-    if (res.data) {
-      nickname.value = res.data.nickname || '小仙女'
-      avatar.value = res.data.avatar || ''
+    if (res) {
+      nickname.value = res.nickname || '小仙女'
+      avatar.value = res.avatar || ''
       const modeMap = { period: '经期模式', trying: '备孕模式', pregnancy: '怀孕模式', nursing: '育儿模式' }
-      modeLabel.value = modeMap[res.data.currentMode] || '健康管理'
+      modeLabel.value = modeMap[res.currentMode] || '健康管理'
     }
   } catch {}
 }
@@ -172,20 +172,20 @@ async function loadProfile() {
 async function loadStats() {
   try {
     const checkinRes = await checkin.list()
-    if (checkinRes.data) statsData.value.checkinDays = checkinRes.data.length || 0
+    if (Array.isArray(checkinRes)) statsData.value.checkinDays = checkinRes.length
   } catch {}
   try {
     const periodRes = await periodApi.list()
-    if (periodRes.data) statsData.value.periodCount = periodRes.data.length || 0
+    if (Array.isArray(periodRes)) statsData.value.periodCount = periodRes.length
   } catch {}
 }
 
 async function loadAchievements() {
   try {
     const res = await achievement.my()
-    if (res.data) {
-      statsData.value.achievementCount = res.data.length
-      achievements.value = res.data.slice(0, 6).map(a => ({
+    if (Array.isArray(res)) {
+      statsData.value.achievementCount = res.length
+      achievements.value = res.slice(0, 6).map(a => ({
         id: a.achievementId,
         icon: a.icon || '🏆',
         name: a.name || '成就',
@@ -214,6 +214,8 @@ function logout() {
     success: res => {
       if (res.confirm) {
         uni.removeStorageSync('sw_token')
+        uni.removeStorageSync('sw_user')
+        uni.removeStorageSync('sw_mode')
         isLoggedIn.value = false
         uni.reLaunch({ url: '/pages/login/login' })
       }
@@ -229,6 +231,7 @@ onMounted(() => {
     loadProfile()
     loadStats()
     loadAchievements()
+    notification.unreadCount().then(value=>{hasUnread.value=Number(value?.count??value)>0}).catch(()=>{})
   }
 })
 </script>
@@ -486,7 +489,7 @@ onMounted(() => {
   &.locked {
     filter: grayscale(0.8);
     opacity: 0.5;
-    .badge-bg { background: #F5F5F5; box-shadow: none; }
+    .badge-bg { background: #FAF4F0; box-shadow: none; }
   }
 }
 
@@ -560,7 +563,7 @@ onMounted(() => {
   .menu-item {
     @include flex-between;
     padding: 36rpx 40rpx;
-    border-bottom: 1rpx solid #F5F5F5;
+    border-bottom: 1rpx solid #FAF4F0;
 
     &:active { background: #fafafa; }
     &:last-child { border-bottom: none; }

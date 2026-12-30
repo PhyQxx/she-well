@@ -3,13 +3,13 @@
     <!-- 左侧品牌区 -->
     <div class="login-brand">
       <div class="brand-content">
-        <div class="brand-logo">🌸</div>
+        <div class="brand-logo"><SheIcon name="brand" :size="60"/></div>
         <h1 class="brand-name">SheWell</h1>
         <p class="brand-slogan">女性健康生活方式管理</p>
 
         <div class="brand-features">
           <div class="feature-item" v-for="f in features" :key="f.icon">
-            <span class="feature-icon">{{ f.icon }}</span>
+            <span class="feature-icon"><SheIcon :name="featureIcon(f.icon)" :size="23"/></span>
             <span class="feature-text">{{ f.text }}</span>
           </div>
         </div>
@@ -84,6 +84,9 @@
 </template>
 
 <script setup lang="ts">
+const featureIcons:Record<string,string> = {"\ud83c\udf38": "brand", "\ud83c\udfe0": "home", "\ud83d\udcc5": "calendar", "\ud83e\ude78": "period", "\ud83e\udd30": "pregnancy", "\ud83e\udd31": "pregnancy", "\ud83c\udf7c": "baby", "\ud83d\udc76": "baby", "\ud83c\udfaf": "trying", "\ud83d\udccb": "checkin", "\u2705": "check", "\u2714\ufe0f": "check", "\u2764\ufe0f": "heart", "\ud83d\udc96": "heart", "\ud83d\udc95": "heart", "\ud83d\udcca": "chart", "\ud83d\udcc8": "chart", "\ud83d\udcda": "book", "\ud83d\udcd6": "book", "\ud83d\udcf0": "book", "\ud83d\udcac": "community", "\ud83e\udd16": "ai", "\u2728": "discover", "\ud83c\udfc6": "award", "\ud83d\udd14": "bell", "\ud83d\udc64": "person", "\ud83d\udc65": "users", "\u2699\ufe0f": "settings", "\ud83d\udd12": "lock", "\ud83d\udee1\ufe0f": "shield", "\ud83c\udf21\ufe0f": "thermometer", "\ud83e\uddea": "strip", "\ud83d\udca7": "water", "\ud83d\ude34": "moon", "\ud83c\udfc3": "walk", "\ud83e\udd57": "food", "\ud83d\udcdd": "journal", "\u270f\ufe0f": "edit", "\ud83d\udc69\u200d\u2695\ufe0f": "expert", "\u2753": "question", "\ud83c\udf81": "gift", "\ud83d\uddbc\ufe0f": "image", "\ud83d\udd0d": "search", "\u2795": "plus", "\u27a1\ufe0f": "arrow", "\u23f0": "clock", "\ud83d\udeaa": "logout", "\ud83d\udd04": "refresh", "\ud83c\udf3f": "leaf", "\ud83c\udf31": "leaf", "\u26a0\ufe0f": "warning", "\ud83d\udc41\ufe0f": "eye", "\ud83d\udca1": "discover", "\ud83c\udfe5": "expert", "\u2696\ufe0f": "chart", "\ud83e\uddd8": "walk", "\ud83c\udf72": "food", "\ud83c\udf19": "moon", "\ud83c\udf3a": "brand"}
+function featureIcon(value:string){return featureIcons[value]||'heart'}
+
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'

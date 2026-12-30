@@ -19,7 +19,7 @@
           <template #header>
             <div class="card-header">
               <div class="header-title">
-                <span class="title-icon">📊</span>
+                <span class="title-icon"><SheIcon name="chart" :size="23"/></span>
                 <span>生育力综合评估</span>
               </div>
               <el-tag :type="levelType" size="large" effect="dark">
@@ -47,7 +47,7 @@
             
             <div class="factors-section">
               <div class="section-title">
-                <span class="title-icon">📊</span>
+                <span class="title-icon"><SheIcon name="chart" :size="23"/></span>
                 评估因素
               </div>
               <div class="factors-tags">
@@ -65,7 +65,7 @@
             
             <div class="suggestions-section">
               <div class="section-title">
-                <span class="title-icon">💡</span>
+                <span class="title-icon"><SheIcon name="discover" :size="23"/></span>
                 改善建议
               </div>
               <div class="suggestions-list">
@@ -87,10 +87,10 @@
           <template #header>
             <el-radio-group v-model="activePeriod" class="period-tabs">
               <el-radio-button value="safe">
-                <span class="tab-icon">🔒</span> 安全期
+                <span class="tab-icon"><SheIcon name="lock" :size="23"/></span> 周期参考
               </el-radio-button>
               <el-radio-button value="fertile">
-                <span class="tab-icon">🎯</span> 易孕期
+                <span class="tab-icon"><SheIcon name="trying" :size="23"/></span> 易孕期
               </el-radio-button>
             </el-radio-group>
           </template>
@@ -98,14 +98,14 @@
           <!-- 安全期 -->
           <div v-if="activePeriod === 'safe'" class="period-content safe">
             <el-descriptions :column="1" border class="period-desc">
-              <el-descriptions-item label="绝对安全期">
+              <el-descriptions-item label="预测经期区间">
                 <div class="date-range">
                   <span class="date-highlight">{{ safePeriod.absoluteSafeStart?.slice(5,10) || '—' }}</span>
                   <span class="date-separator">至</span>
                   <span class="date-highlight">{{ safePeriod.absoluteSafeEnd?.slice(5,10) || '—' }}</span>
                 </div>
               </el-descriptions-item>
-              <el-descriptions-item label="相对安全期">
+              <el-descriptions-item label="周期参考区间">
                 <div class="date-range">
                   <span>{{ safePeriod.relativeSafeStart?.slice(5,10) || '—' }}</span>
                   <span class="date-separator">至</span>
@@ -115,10 +115,10 @@
             </el-descriptions>
             
             <div class="info-alert">
-              <div class="alert-icon">⚠️</div>
+              <div class="alert-icon"><SheIcon name="warning" :size="31"/></div>
               <div class="alert-content">
                 <strong>温馨提示</strong>
-                <p>安全期避孕并非100%有效，建议结合其他方式</p>
+                <p>周期估算不能用于避孕判断或医学诊断</p>
               </div>
             </div>
           </div>
@@ -143,7 +143,7 @@
             <div class="peak-days" v-if="fertilePeriod.peakDays?.length">
               <div class="peak-header">
                 <span class="peak-icon">🔴</span>
-                <span class="peak-title">最佳受孕日</span>
+                <span class="peak-title">预测易孕日期</span>
               </div>
               <div class="peak-tags">
                 <el-tag 
@@ -163,13 +163,13 @@
 
       <!-- 右侧边栏 -->
       <div class="side-col">
-        <!-- 今日受孕几率 -->
+        <!-- 每日周期预测 -->
         <el-card class="chance-card" shadow="hover">
           <template #header>
             <div class="card-header no-border">
               <div class="header-title">
-                <span class="title-icon">📊</span>
-                <span>今日受孕几率</span>
+                <span class="title-icon"><SheIcon name="chart" :size="23"/></span>
+                <span>每日周期预测</span>
               </div>
             </div>
           </template>
@@ -182,7 +182,7 @@
             </div>
             <div class="chance-info">
               <div class="chance-level">{{ chanceLevel }}</div>
-              <div class="chance-desc">{{ dailyChance.description || '计算中...' }}</div>
+              <div class="chance-desc">{{ dailyChance.description || '暂无可用预测' }}</div>
             </div>
           </div>
           
@@ -207,7 +207,7 @@
           <template #header>
             <div class="card-header no-border">
               <div class="header-title">
-                <span class="title-icon">🤖</span>
+                <span class="title-icon"><SheIcon name="ai" :size="23"/></span>
                 <span>AI 生育指导</span>
               </div>
               <el-button size="small" type="primary" @click="getAiAdvice" :loading="aiLoading">
@@ -273,8 +273,8 @@ const chanceIcon = computed(() => ({
 const chanceLevel = computed(() => ({
   high: '易孕期',
   medium: '排卵期附近',
-  low: '安全期'
-}[dailyChance.value.chance] || '计算中'))
+  low: '预测较低（非安全期）'
+}[dailyChance.value.chance] || '暂不可用'))
 
 async function loadData() {
   try {
@@ -287,7 +287,7 @@ async function loadData() {
     assessment.value = aRes?.data || {}
     safePeriod.value = sRes?.data || {}
     fertilePeriod.value = fRes?.data || {}
-    dailyChance.value = cRes?.data || {}
+    dailyChance.value = fertilePeriod.value?.peakOvulation ? (cRes?.data || {}) : {description:'暂无足够预测数据'}
   } catch (e) {
     ElMessage.error('加载失败')
   }
@@ -324,7 +324,7 @@ onMounted(loadData)
 
 .page-header {
   padding: $she-space-5 $she-space-6;
-  background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD9 100%);
+  background: linear-gradient(135deg, #F6E2E5 0%, #E8B8C2 100%);
   border-radius: $she-radius-xl;
   margin-bottom: $she-space-6;
 }
@@ -414,11 +414,11 @@ onMounted(loadData)
   justify-content: center;
   
   &.level-high {
-    background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    background: linear-gradient(135deg, #E3EEE5, #C8E6C9);
   }
   
   &.level-medium {
-    background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    background: linear-gradient(135deg, #F4E9DD, #FFE0B2);
   }
   
   &.level-low {
@@ -586,7 +586,7 @@ onMounted(loadData)
   display: flex;
   gap: $she-space-3;
   padding: $she-space-4;
-  background: #FFF3E0;
+  background: #F4E9DD;
   border-radius: $she-radius-lg;
   
   .alert-icon {
@@ -652,15 +652,15 @@ onMounted(loadData)
   margin-bottom: $she-space-4;
   
   &.chance-high {
-    background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    background: linear-gradient(135deg, #E3EEE5, #C8E6C9);
   }
   
   &.chance-medium {
-    background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    background: linear-gradient(135deg, #F4E9DD, #FFE0B2);
   }
   
   &.chance-low {
-    background: #f5f5f5;
+    background: #FAF4F0;
   }
 }
 
@@ -717,8 +717,8 @@ onMounted(loadData)
   height: 12px;
   border-radius: 50%;
   
-  &.high { background: #4CAF50; }
-  &.medium { background: #FF9800; }
+  &.high { background: #47785D; }
+  &.medium { background: #A97648; }
   &.low { background: #ccc; }
 }
 

@@ -32,7 +32,7 @@
           <!-- 孕期里程碑 -->
           <div class="card milestone-card animate-slide-up">
             <div class="card-header">
-              <span class="card-title">🏆 孕期里程碑</span>
+              <span class="card-title"><SheIcon name="award" :size="18"/> 孕期里程碑</span>
               <span class="card-subtitle">记录每一个关键时刻</span>
             </div>
             <div class="milestone-steps">
@@ -54,7 +54,7 @@
           <!-- 每日建议 -->
           <div class="card advice-card animate-slide-up" style="animation-delay: 0.1s">
             <div class="card-header">
-              <span class="card-title">💡 本周小贴士</span>
+              <span class="card-title"><SheIcon name="discover" :size="18"/> 本周小贴士</span>
             </div>
             <div class="advice-content">
               <div class="advice-item" v-for="tip in weeklyTips" :key="tip.title">
@@ -70,7 +70,7 @@
           <!-- 孕期日记/随手记 -->
           <div class="card diary-card animate-slide-up" style="animation-delay: 0.2s">
             <div class="card-header">
-              <span class="card-title">📝 孕期随手记</span>
+              <span class="card-title"><SheIcon name="journal" :size="18"/> 孕期随手记</span>
               <el-button type="primary" link @click="showAddDiary = true">写日记</el-button>
             </div>
             <div class="diary-list" v-if="diaries.length">
@@ -99,7 +99,7 @@
           <!-- 推荐知识 -->
           <div class="card knowledge-recommend animate-slide-up" style="animation-delay: 0.4s">
             <div class="card-header">
-              <span class="card-title">📚 本阶段必读</span>
+              <span class="card-title"><SheIcon name="book" :size="18"/> 本阶段必读</span>
             </div>
             <div class="rec-list">
               <div v-for="a in recommendedArticles" :key="a.id" class="rec-item" @click="viewArticle(a)">
@@ -118,7 +118,7 @@
     <!-- 未创建记录状态 -->
     <div v-else class="pregnancy-empty-view animate-fade-in">
       <div class="empty-hero">
-        <div class="hero-icon">🤰</div>
+        <div class="hero-icon"><SheIcon name="pregnancy" :size="31"/></div>
         <h1>开启您的孕期记录</h1>
         <p>让 SheWell 陪伴您度过人生中最重要的 280 天</p>
       </div>
@@ -299,10 +299,10 @@ onMounted(loadData)
 // --------------------------------------------
 // 里程碑
 // --------------------------------------------
-.milestone-steps { display: flex; justify-content: space-between; margin: 20px 0; position: relative; padding: 20px 0; &::before { content: ''; position: absolute; top: 38px; left: 0; right: 0; height: 4px; background: #f0f0f0; z-index: 1; } }
+.milestone-steps { display: flex; justify-content: space-between; margin: 20px 0; position: relative; padding: 20px 0; &::before { content: ''; position: absolute; top: 38px; left: 0; right: 0; height: 4px; background: #EADDD8; z-index: 1; } }
 .m-step {
   flex: 1; text-align: center; position: relative; z-index: 2;
-  .m-point { width: 16px; height: 16px; background: #fff; border: 4px solid #f0f0f0; border-radius: 50%; margin: 0 auto 12px; transition: all 0.3s; }
+  .m-point { width: 16px; height: 16px; background: #fff; border: 4px solid #EADDD8; border-radius: 50%; margin: 0 auto 12px; transition: all 0.3s; }
   .m-week { font-size: 12px; color: #999; margin-bottom: 4px; }
   .m-title { font-size: 13px; font-weight: 600; color: #666; }
   

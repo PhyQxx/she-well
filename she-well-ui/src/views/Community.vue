@@ -3,7 +3,7 @@
     <!-- 欢迎横幅 -->
     <div class="community-banner animate-fade-in">
       <div class="banner-content">
-        <h2 class="banner-title">💬 姐妹社区</h2>
+        <h2 class="banner-title"><SheIcon name="community" :size="18"/> 姐妹社区</h2>
         <p class="banner-sub">分享经验、解答疑惑，与姐妹们一起成长</p>
       </div>
       <div class="banner-stats">

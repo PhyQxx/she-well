@@ -4,7 +4,7 @@
     <div class="page-header">
       <div class="header-left">
         <h1 class="page-title">
-          <span class="title-icon">🔍</span>
+          <span class="title-icon"><SheIcon name="search" :size="23"/></span>
           发现
         </h1>
         <p class="page-desc">探索健康内容，开启美好生活</p>
@@ -19,7 +19,7 @@
           @keyup.enter="search"
         >
           <template #prefix>
-            <span class="search-icon">🔍</span>
+            <span class="search-icon"><SheIcon name="search" :size="23"/></span>
           </template>
         </el-input>
       </div>
@@ -53,7 +53,7 @@
           <template #header>
             <div class="card-header">
               <div class="header-title">
-                <span class="title-icon">🎁</span>
+                <span class="title-icon"><SheIcon name="gift" :size="23"/></span>
                 <span>热门活动</span>
               </div>
               <el-link type="primary" :underline="false" @click="$router.push('/activity')">
@@ -80,7 +80,7 @@
           <template #header>
             <div class="card-header">
               <div class="header-title">
-                <span class="title-icon">📖</span>
+                <span class="title-icon"><SheIcon name="book" :size="23"/></span>
                 <span>为你推荐</span>
               </div>
               <el-link type="primary" :underline="false">
@@ -107,7 +107,7 @@
                     {{ a.views }}
                   </span>
                   <span class="meta-item">
-                    <span class="meta-icon">❤️</span>
+                    <span class="meta-icon"><SheIcon name="heart" :size="23"/></span>
                     {{ a.likes }}
                   </span>
                 </div>
@@ -154,7 +154,7 @@
           <template #header>
             <div class="card-header no-border">
               <div class="header-title">
-                <span class="title-icon">📋</span>
+                <span class="title-icon"><SheIcon name="checkin" :size="23"/></span>
                 <span>今日任务</span>
               </div>
               <el-tag type="warning" size="small">进行中</el-tag>
@@ -182,7 +182,7 @@
           <template #header>
             <div class="card-header no-border">
               <div class="header-title">
-                <span class="title-icon">📚</span>
+                <span class="title-icon"><SheIcon name="book" :size="23"/></span>
                 <span>孕育百科</span>
               </div>
               <el-link type="primary" :underline="false" size="small">更多</el-link>
@@ -327,7 +327,7 @@ onMounted(loadData)
   align-items: center;
   margin-bottom: $she-space-6;
   padding: $she-space-4 $she-space-6;
-  background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD9 100%);
+  background: linear-gradient(135deg, #F6E2E5 0%, #E8B8C2 100%);
   border-radius: $she-radius-xl;
 }
 

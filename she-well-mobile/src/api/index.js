@@ -67,6 +67,9 @@ export const period = {
   stats: () => request('/api/period/stats'),
 }
 
+// ========== 习惯（只读列表） ==========
+export const habit = { list: () => request('/api/checkin/habit/list') }
+
 // ========== 打卡 ==========
 export const checkin = {
   list: (params) => request('/api/checkin/record/list', { data: params }),

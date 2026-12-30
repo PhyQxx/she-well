@@ -3,10 +3,10 @@
     <!-- 欢迎横幅 -->
     <div class="settings-banner">
       <div class="banner-content">
-        <h2 class="banner-title">⚙️ 设置中心</h2>
+        <h2 class="banner-title"><SheIcon name="settings" :size="18"/> 设置中心</h2>
         <p class="banner-sub">管理您的个人信息和偏好设置</p>
       </div>
-      <div class="banner-decoration">✨</div>
+      <div class="banner-decoration"><SheIcon name="discover" :size="31"/></div>
     </div>
 
     <el-row :gutter="24">
@@ -33,7 +33,7 @@
         <!-- 个人信息 -->
         <div v-show="activeNav === 'profile'" class="card settings-card">
           <div class="card-header">
-            <span class="card-title">👤 个人信息</span>
+            <span class="card-title"><SheIcon name="person" :size="18"/> 个人信息</span>
           </div>
           <el-form
             :model="profile"
@@ -100,7 +100,7 @@
         <!-- 通知设置 -->
         <div v-show="activeNav === 'notification'" class="card settings-card">
           <div class="card-header">
-            <span class="card-title">🔔 通知设置</span>
+            <span class="card-title"><SheIcon name="bell" :size="18"/> 通知设置</span>
           </div>
           <el-form label-width="140px" class="settings-form">
             <el-form-item label="推送通知">
@@ -142,7 +142,7 @@
         <!-- 隐私设置 -->
         <div v-show="activeNav === 'privacy'" class="card settings-card">
           <div class="card-header">
-            <span class="card-title">🔒 隐私设置</span>
+            <span class="card-title"><SheIcon name="lock" :size="18"/> 隐私设置</span>
           </div>
           <el-form label-width="120px" class="settings-form">
             <el-form-item label="个人资料">
@@ -274,7 +274,7 @@
             </div>
             <div class="data-item danger">
               <div class="data-info">
-                <div class="data-icon">⚠️</div>
+                <div class="data-icon"><SheIcon name="warning" :size="31"/></div>
                 <div class="data-text">
                   <span class="data-title">注销账号</span>
                   <span class="data-desc">永久删除您的账户和所有数据</span>

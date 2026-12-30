@@ -4,7 +4,7 @@
     <div class="page-header">
       <div class="header-content">
         <h1 class="page-title">
-          <span class="title-icon">🏆</span>
+          <span class="title-icon"><SheIcon name="award" :size="23"/></span>
           成就系统
         </h1>
         <p class="page-desc">完成健康任务，解锁专属成就</p>
@@ -23,7 +23,7 @@
     <el-row :gutter="16" class="stats-row">
       <el-col :span="6">
         <div class="stat-card pink">
-          <div class="stat-icon">✨</div>
+          <div class="stat-icon"><SheIcon name="discover" :size="31"/></div>
           <div class="stat-body">
             <div class="stat-num">{{ unlockedCount }}</div>
             <div class="stat-label">已解锁</div>
@@ -50,7 +50,7 @@
       </el-col>
       <el-col :span="6">
         <div class="stat-card green">
-          <div class="stat-icon">🎯</div>
+          <div class="stat-icon"><SheIcon name="trying" :size="31"/></div>
           <div class="stat-body">
             <div class="stat-num">{{ totalCount }}</div>
             <div class="stat-label">全部成就</div>
@@ -64,7 +64,7 @@
       <template #header>
         <div class="card-header">
           <div class="header-title">
-            <span class="title-icon">🎯</span>
+            <span class="title-icon"><SheIcon name="trying" :size="23"/></span>
             <span>成就分类</span>
           </div>
         </div>
@@ -80,7 +80,7 @@
       <template #header>
         <div class="card-header">
           <div class="header-title">
-            <span class="title-icon">✨</span>
+            <span class="title-icon"><SheIcon name="discover" :size="23"/></span>
             <span>已解锁</span>
             <el-tag type="success" size="small">{{ unlockedCount }}</el-tag>
           </div>
@@ -121,7 +121,7 @@
       <template #header>
         <div class="card-header">
           <div class="header-title">
-            <span class="title-icon">🔒</span>
+            <span class="title-icon"><SheIcon name="lock" :size="23"/></span>
             <span>进行中</span>
             <el-tag type="warning" size="small">{{ lockedCount }}</el-tag>
           </div>
@@ -265,7 +265,7 @@ function handleCategoryChange() {}
   justify-content: space-between;
   align-items: center;
   padding: $she-space-5 $she-space-6;
-  background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD9 100%);
+  background: linear-gradient(135deg, #F6E2E5 0%, #E8B8C2 100%);
   border-radius: $she-radius-xl;
   margin-bottom: $she-space-6;
 }
@@ -351,7 +351,7 @@ function handleCategoryChange() {}
   }
   
   &.purple {
-    background: linear-gradient(135deg, #9C27B0, #CE93D8);
+    background: linear-gradient(135deg, #896B9B, #B99AC8);
   }
   
   &.blue {
@@ -359,7 +359,7 @@ function handleCategoryChange() {}
   }
   
   &.green {
-    background: linear-gradient(135deg, #4CAF50, #A5D6A7);
+    background: linear-gradient(135deg, #47785D, #A6C2AB);
   }
 }
 

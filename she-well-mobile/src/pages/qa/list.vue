@@ -4,13 +4,13 @@
     <view class="page-header">
       <view class="header-bg"></view>
       <view class="header-content">
-        <text class="header-icon">💬</text>
+        <SheIcon class="header-icon" name="community" :size="42" tone="white"/>
         <view class="header-text">
           <text class="header-title">姐妹问答</text>
           <text class="header-sub">互相帮助 · 共同成长</text>
         </view>
         <view class="header-ask" @click="showAskDialog = true">
-          <text class="ask-icon">✏️</text>
+          <SheIcon class="ask-icon" name="edit" :size="42"/>
           <text class="ask-text">提问</text>
         </view>
       </view>
@@ -20,7 +20,7 @@
     <scroll-view scroll-x class="category-scroll">
       <view class="category-list">
         <view v-for="c in categories" :key="c.value" class="category-item" :class="{ active: currentCategory === c.value }" @click="switchCategory(c.value)">
-          <text class="cat-icon">{{ c.icon }}</text>
+          <SheIcon :name="c.icon" :size="30" :tone="currentCategory===c.value?'white':'brand'"/>
           <text class="cat-label">{{ c.label }}</text>
         </view>
       </view>
@@ -29,7 +29,7 @@
     <!-- 搜索 -->
     <view class="search-bar">
       <input class="search-input" v-model="keyword" placeholder="搜索问题..." @confirm="loadData" />
-      <view class="search-btn" @click="loadData">🔍</view>
+      <view class="search-btn" @click="loadData"><SheIcon name="search" :size="65"/></view>
     </view>
 
     <!-- 问题列表 -->
@@ -38,7 +38,7 @@
         <text>加载中...</text>
       </view>
       <view v-else-if="!questions.length" class="she-empty">
-        <text class="empty-icon">💬</text>
+        <SheIcon class="empty-icon" name="community" :size="42"/>
         <text class="empty-text">暂无问题</text>
         <text class="empty-sub">成为第一个提问的姐妹吧！</text>
       </view>
@@ -76,7 +76,7 @@
         <view class="sheet-body">
           <view class="type-grid">
             <view v-for="c in categories" :key="c.value" class="type-item" :class="{ selected: askForm.category === c.value }" @click="askForm.category = c.value">
-              <text class="type-icon">{{ c.icon }}</text>
+              <SheIcon :name="c.icon" :size="36"/>
               <text class="type-name">{{ c.label }}</text>
             </view>
           </view>
@@ -100,13 +100,13 @@ const showAskDialog = ref(false)
 const askForm = ref({ category: '经期问题', title: '', content: '' })
 
 const categories = [
-  { value: '', label: '全部', icon: '📋' },
-  { value: '经期问题', label: '经期', icon: '🌸' },
-  { value: '备孕怀孕', label: '备孕', icon: '🤰' },
-  { value: '妇科疾病', label: '妇科', icon: '🏥' },
-  { value: '两性健康', label: '两性', icon: '💕' },
-  { value: '心理情绪', label: '心理', icon: '🧘' },
-  { value: '生活养生', label: '养生', icon: '🌿' },
+  { value: '', label: '全部', icon: 'checkin' },
+  { value: '经期问题', label: '经期', icon: 'period' },
+  { value: '备孕怀孕', label: '备孕', icon: 'trying' },
+  { value: '妇科疾病', label: '妇科', icon: 'expert' },
+  { value: '两性健康', label: '两性', icon: 'heart' },
+  { value: '心理情绪', label: '心理', icon: 'walk' },
+  { value: '生活养生', label: '养生', icon: 'leaf' },
 ]
 
 function switchCategory(cat) {
@@ -121,7 +121,7 @@ async function loadData() {
     if (currentCategory.value) params.category = currentCategory.value
     if (keyword.value.trim()) params.keyword = keyword.value.trim()
     const res = await qa.list(params)
-    questions.value = (res?.data?.list || res?.data || []).map(q => ({
+    questions.value = (Array.isArray(res)?res:(res?.records||res?.list||[])).map(q => ({
       id: q.id,
       title: q.title,
       content: q.content,
@@ -220,6 +220,7 @@ onMounted(loadData)
 // 分类
 .category-scroll {
   white-space: nowrap;
+  width: calc(100% - 64rpx);
   padding: 16rpx 24rpx 0;
   background: $she-white;
   margin: -40rpx 32rpx 0;
@@ -316,7 +317,7 @@ onMounted(loadData)
 .cat-经期问题 { background: rgba($she-primary, 0.1); color: $she-primary; }
 .cat-备孕怀孕 { background: rgba($she-trying, 0.1); color: $she-trying; }
 .cat-妇科疾病 { background: rgba($she-danger, 0.1); color: $she-danger; }
-.cat-两性健康 { background: rgba(#E91E63, 0.1); color: #E91E63; }
+.cat-两性健康 { background: rgba(#A64D65, 0.1); color: #A64D65; }
 .cat-心理情绪 { background: rgba($she-info, 0.1); color: $she-info; }
 .cat-生活养生 { background: rgba($she-pregnant, 0.1); color: $she-pregnant; }
 .cat-通用 { background: $she-bg; color: $she-sub; }

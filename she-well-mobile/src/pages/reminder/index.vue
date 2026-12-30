@@ -5,7 +5,7 @@
       <view class="header-bg"></view>
       <view class="header-content">
         <view class="header-left">
-          <text class="header-icon">⏰</text>
+          <SheIcon class="header-icon" name="clock" :size="42" tone="white"/>
           <view class="header-text">
             <text class="header-title">健康提醒</text>
             <text class="header-sub">养成健康好习惯</text>
@@ -44,7 +44,7 @@
     <!-- 提醒列表 -->
     <view class="reminder-list">
       <view v-if="!reminderList.length" class="she-empty">
-        <text class="empty-icon">⏰</text>
+        <SheIcon class="empty-icon" name="clock" :size="42"/>
         <text class="empty-text">暂无提醒</text>
         <text class="empty-sub">点击上方「添加」设置健康提醒</text>
       </view>
@@ -65,7 +65,7 @@
 
     <!-- 快捷添加 -->
     <view class="quick-add" v-if="reminderList.length < 10">
-      <view class="quick-title">💡 快速添加</view>
+      <view class="quick-title">快速添加</view>
       <view class="quick-list">
         <view v-for="q in quickTypes" :key="q.type" class="quick-item" @click="quickAdd(q)">
           <view class="quick-icon">{{ q.icon }}</view>

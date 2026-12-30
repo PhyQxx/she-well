@@ -4,7 +4,7 @@
     <view class="page-header">
       <view class="header-bg"></view>
       <view class="header-content">
-        <text class="header-icon">👶</text>
+        <SheIcon class="header-icon" name="baby" :size="42" tone="white"/>
         <view class="header-text">
           <text class="header-title">宝宝成长</text>
           <text class="header-sub">记录每一个珍贵时刻</text>
@@ -45,14 +45,14 @@
         <view class="baby-birthday">生日：{{ selectedBaby.birthDate }}</view>
       </view>
       <view class="baby-actions">
-        <text class="action-btn" @click.stop="addMilestone">📝</text>
-        <text class="action-btn" @click.stop="addGrowth">📊</text>
+        <SheIcon class="action-btn" @click.stop="addMilestone" name="journal" :size="42"/>
+        <SheIcon class="action-btn" @click.stop="addGrowth" name="chart" :size="42"/>
       </view>
     </view>
 
     <!-- 无宝宝提示 -->
     <view class="no-baby-card" v-else>
-      <text class="no-baby-icon">👶</text>
+      <SheIcon class="no-baby-icon" name="baby" :size="42"/>
       <text class="no-baby-text">还没有宝宝信息</text>
       <text class="no-baby-sub">点击上方「添加」按钮记录宝宝信息</text>
     </view>
@@ -60,12 +60,12 @@
     <!-- 发育记录 -->
     <view class="section-card">
       <view class="section-header">
-        <text class="section-title">📈 发育记录</text>
+        <text class="section-title">发育记录</text>
         <text class="add-btn" @click="addGrowth">+ 记录</text>
       </view>
 
       <view v-if="growthRecords.length === 0" class="empty-state">
-        <text class="empty-icon">📊</text>
+        <SheIcon class="empty-icon" name="chart" :size="42"/>
         <text class="empty-text">暂无发育记录</text>
       </view>
 
@@ -119,13 +119,13 @@
     <!-- AI 发育建议 -->
     <view class="section-card ai-card">
       <view class="section-header">
-        <text class="section-title">🤖 AI 发育建议</text>
+        <text class="section-title">AI 发育建议</text>
       </view>
 
       <view v-if="aiAdvice" class="ai-content">{{ aiAdvice }}</view>
       <view v-else-if="aiLoading" class="ai-loading">正在生成...</view>
       <view v-else class="empty-state">
-        <text class="empty-icon">🤖</text>
+        <SheIcon class="empty-icon" name="ai" :size="42"/>
         <text class="empty-text">根据宝宝月龄获取科学发育建议</text>
       </view>
 

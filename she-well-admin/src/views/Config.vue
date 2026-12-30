@@ -2,7 +2,7 @@
   <el-card shadow="hover">
     <template #header>
       <div class="card-header">
-        <span style="font-weight:600">⚙️ 系统配置</span>
+        <span style="font-weight:600"><SheIcon name="settings" :size="18"/> 系统配置</span>
         <span class="tip-text">AI 相关配置请前往“AI 模型管理”进行设置</span>
       </div>
     </template>

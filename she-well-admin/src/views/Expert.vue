@@ -1,7 +1,7 @@
 <template>
   <div class="expert-page">
     <div class="page-header">
-      <h1 class="page-title">👩‍⚕️ 专家管理</h1>
+      <h1 class="page-title"><SheIcon name="expert" :size="18"/> 专家管理</h1>
       <p class="page-subtitle">管理专家用户认证和资料</p>
     </div>
 

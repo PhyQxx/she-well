@@ -1,7 +1,7 @@
 <template>
   <div class="question-page">
     <div class="page-header">
-      <h1 class="page-title">❓ 问答管理</h1>
+      <h1 class="page-title"><SheIcon name="question" :size="18"/> 问答管理</h1>
       <p class="page-subtitle">管理用户提问和专家回复</p>
     </div>
 
